@@ -1,4 +1,4 @@
-package com.example.panpal_service
+package com.panpal.service
 
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.runApplication
@@ -7,5 +7,5 @@ import org.springframework.boot.runApplication
 class PanpalServiceApplication
 
 fun main(args: Array<String>) {
-	runApplication<PanpalServiceApplication>(*args)
+    runApplication<PanpalServiceApplication>(*args)
 }

@@ -1,57 +1,56 @@
 plugins {
-	kotlin("jvm") version "2.2.21"
-	kotlin("plugin.spring") version "2.2.21"
-	id("org.springframework.boot") version "4.0.0"
-	id("io.spring.dependency-management") version "1.1.7"
-	kotlin("plugin.jpa") version "2.2.21"
+	kotlin("jvm") version "2.2.21" apply false
+	kotlin("plugin.spring") version "2.2.21" apply false
+	id("org.springframework.boot") version "4.0.0" apply false
+	id("io.spring.dependency-management") version "1.1.7" apply false
+	kotlin("plugin.jpa") version "2.2.21" apply false
 }
 
-group = "com.example"
+group = "com.panpal"
 version = "0.0.1-SNAPSHOT"
-description = "Demo project for Spring Boot"
+description = "PanPal Service - Multi-module Spring Boot project"
 
-java {
-	toolchain {
-		languageVersion = JavaLanguageVersion.of(17)
+// Shared configuration for all subprojects
+subprojects {
+	group = "com.panpal"
+	version = rootProject.version
+
+	repositories {
+		mavenLocal()
+		mavenCentral()
+		gradlePluginPortal()
 	}
-}
 
-repositories {
-	mavenCentral()
-}
+	// Apply common plugins to all subprojects
+	apply(plugin = "org.jetbrains.kotlin.jvm")
 
-dependencies {
-	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
-	implementation("org.springframework.boot:spring-boot-starter-flyway")
-	implementation("org.springframework.boot:spring-boot-starter-security")
-	implementation("org.springframework.boot:spring-boot-starter-validation")
-	implementation("org.springframework.boot:spring-boot-starter-webmvc")
-	implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
-	implementation("org.flywaydb:flyway-database-postgresql")
-	implementation("org.jetbrains.kotlin:kotlin-reflect")
-	developmentOnly("org.springframework.boot:spring-boot-devtools")
-	runtimeOnly("org.postgresql:postgresql")
-	testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")
-	testImplementation("org.springframework.boot:spring-boot-starter-flyway-test")
-	testImplementation("org.springframework.boot:spring-boot-starter-security-test")
-	testImplementation("org.springframework.boot:spring-boot-starter-validation-test")
-	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
-	testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
-	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-}
-
-kotlin {
-	compilerOptions {
-		freeCompilerArgs.addAll("-Xjsr305=strict", "-Xannotation-default-target=param-property")
+	// Configure Java toolchain for all subprojects
+	configure<JavaPluginExtension> {
+		toolchain {
+			languageVersion.set(JavaLanguageVersion.of(17))
+		}
+		sourceCompatibility = JavaVersion.VERSION_17
 	}
-}
 
-allOpen {
-	annotation("jakarta.persistence.Entity")
-	annotation("jakarta.persistence.MappedSuperclass")
-	annotation("jakarta.persistence.Embeddable")
-}
+	// Configure Kotlin compiler options for all subprojects
+	tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
+		compilerOptions {
+			freeCompilerArgs.add("-Xjsr305=strict")
+			jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+		}
+	}
 
-tasks.withType<Test> {
-	useJUnitPlatform()
+	// Configure testing for all subprojects
+	tasks.withType<Test> {
+		useJUnitPlatform()
+	}
+
+	// Configure dependency management for all subprojects
+	apply(plugin = "io.spring.dependency-management")
+	configure<io.spring.gradle.dependencymanagement.dsl.DependencyManagementExtension> {
+		dependencies {
+			dependency("org.apache.logging.log4j:log4j-api:2.24.3")
+			dependency("org.apache.logging.log4j:log4j-to-slf4j:2.24.3")
+		}
+	}
 }

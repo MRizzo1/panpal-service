@@ -13,7 +13,7 @@ plugins {
     `maven-publish`
 }
 
-group = "com.panpal.service"
+group = "com.panpal"
 
 // Enhanced test logging configuration
 tasks.withType<Test> {
@@ -26,6 +26,13 @@ tasks.withType<Test> {
     }
 }
 
+// Import Spring Boot BOM for dependency management
+configure<io.spring.gradle.dependencymanagement.dsl.DependencyManagementExtension> {
+    imports {
+        mavenBom(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
+    }
+}
+
 dependencies {
     implementation(project(":panpal-contract-ng"))
 
@@ -33,10 +40,14 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-flyway")
     implementation("org.springframework.boot:spring-boot-starter-security")
     implementation("org.springframework.boot:spring-boot-starter-validation")
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.3.0")
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
+    implementation("org.springframework.boot:spring-boot-starter-webflux")
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
     implementation("org.flywaydb:flyway-database-postgresql")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-reactor")
     developmentOnly("org.springframework.boot:spring-boot-devtools")
     runtimeOnly("org.postgresql:postgresql")
     testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")
@@ -57,8 +68,6 @@ configure<PublishingExtension> {
         }
     }
 }
-
-
 
 // Jacoco code coverage configuration
 tasks.withType<JacocoCoverageVerification> {

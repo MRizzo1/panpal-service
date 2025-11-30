@@ -1,10 +1,15 @@
 package com.panpal.service.config
 
+import com.panpal.service.security.AudienceValidator
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator
+import org.springframework.security.oauth2.core.OAuth2TokenValidator
+import org.springframework.security.oauth2.jwt.*
 import org.springframework.security.web.SecurityFilterChain
 
 @Configuration
@@ -12,23 +17,36 @@ import org.springframework.security.web.SecurityFilterChain
 @EnableMethodSecurity(prePostEnabled = true)
 class SecurityConfig {
 
+    @Value("\${auth0.audience}")
+    private lateinit var audience: String
+
+    @Value("\${spring.security.oauth2.resourceserver.jwt.issuer-uri}")
+    private lateinit var issuer: String
+
+    @Bean
+    fun jwtDecoder(): JwtDecoder {
+        val jwtDecoder = JwtDecoders.fromOidcIssuerLocation<JwtDecoder>(issuer) as NimbusJwtDecoder
+        val audienceValidator: OAuth2TokenValidator<Jwt> = AudienceValidator(audience)
+        val withIssuer: OAuth2TokenValidator<Jwt> = JwtValidators.createDefaultWithIssuer(issuer)
+        val withAudience: OAuth2TokenValidator<Jwt> = DelegatingOAuth2TokenValidator(withIssuer, audienceValidator)
+        jwtDecoder.setJwtValidator(withAudience)
+        return jwtDecoder
+    }
+
     @Bean
     fun securityFilterChain(http: HttpSecurity): SecurityFilterChain {
         http
             .authorizeHttpRequests { authorize ->
                 authorize
-                    // Allow health endpoint without authentication
                     .requestMatchers("/health", "/health/**").permitAll()
-                    // Allow actuator health endpoint without authentication
                     .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
-                    // Allow Swagger/OpenAPI documentation without authentication
                     .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
-                    // All other requests require authentication
                     .anyRequest().authenticated()
             }
-            .csrf { it.disable() } // Disable CSRF for API endpoints
-            .httpBasic { } // Enable HTTP Basic authentication for other endpoints
-
+            .oauth2ResourceServer { oauth2 ->
+                oauth2.jwt { }
+            }
         return http.build()
     }
+
 }

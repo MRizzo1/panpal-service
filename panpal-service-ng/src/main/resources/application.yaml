@@ -1,9 +1,11 @@
+auth0:
+  audience: dev-ejqsmqfohght4l1m.us.auth0.com
 spring:
   application:
     name: panpal-service
   
   datasource:
-    url: ${DATABASE_URL:jdbc:postgresql://localhost:5438/panpal_db}
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:6432/panpal_db}
     username: ${DATABASE_USERNAME:panpal_user}
     password: ${DATABASE_PASSWORD:panpal_pwd}
     driver-class-name: org.postgresql.Driver
@@ -21,3 +23,9 @@ spring:
     enabled: true
     baseline-on-migrate: true
     locations: classpath:db/migration
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://panpal.auth

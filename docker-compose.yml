@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:18.1
+    container_name: postgres_18_db
+    ports:
+      - "6432:5432"
+    environment:
+      POSTGRES_DB: panpal_db
+      POSTGRES_USER: panpal_user
+      POSTGRES_PASSWORD: panpal_pwd
+    volumes:
+      - postgres_data:/var/lib/postgresql
+volumes:
+  postgres_data:

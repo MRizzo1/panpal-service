@@ -31,10 +31,9 @@ class UserService(
     fun updateUser(auth0Id: String, email: String?, displayName: String?): UserEntity {
         val user = userRepository.findByAuth0Id(auth0Id)
             ?: throw IllegalArgumentException("User not found with auth0Id: $auth0Id")
-        
-        user.email = email ?: user.email
-        user.displayName = displayName ?: user.displayName
-        user.updatedAt = Instant.now()
+
+        email?.let { user.email = it }
+        displayName?.let { user.displayName = it }
         
         return userRepository.save(user)
     }

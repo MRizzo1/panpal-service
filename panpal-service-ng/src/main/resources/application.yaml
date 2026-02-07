@@ -1,15 +1,18 @@
-auth0:
-  audience: dev-ejqsmqfohght4l1m.us.auth0.com
+server:
+  port: 8080
+
 spring:
   application:
     name: panpal-service
   
+  # --- DATABASE ---
   datasource:
     url: ${DATABASE_URL:jdbc:postgresql://localhost:6432/panpal_db}
     username: ${DATABASE_USERNAME:panpal_user}
     password: ${DATABASE_PASSWORD:panpal_pwd}
     driver-class-name: org.postgresql.Driver
   
+  # --- JPA / HIBERNATE ---
   jpa:
     hibernate:
       ddl-auto: validate
@@ -19,13 +22,38 @@ spring:
         dialect: org.hibernate.dialect.PostgreSQLDialect
         format_sql: true
   
+  # --- MIGRATIONS ---
   flyway:
     enabled: true
     baseline-on-migrate: true
     locations: classpath:db/migration
 
+  # --- SECURITY (Auth0) ---
   security:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: http://panpal.auth
+          issuer-uri: https://dev-ejqsmqfohght4l1m.us.auth0.com/
+          audiences: http://panpal.auth
+
+# --- CUSTOM CONFIGURATION ---
+
+auth0:
+  audience: http://panpal.auth
+
+# --- BACKBLAZE B2 STORAGE ---
+storage:
+  endpoint: https://s3.us-east-005.backblazeb2.com
+  region: us-east-005
+  bucket-name: ${STORAGE_BUCKET_NAME:panpal-media}
+  access-key: ${STORAGE_ACCESS_KEY:bucket_access_key}
+  secret-key: ${STORAGE_SECRET_KEY:bucket_secret_key}
+
+# --- GOOGLE GEMINI AI ---
+gemini:
+  api-key: ${GEMINI_API_KEY:your_gemini_key_here}
+  url: https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent
+
+# --- FRONTEND CONNECTION ---
+cors:
+  allowed-origins: http://localhost:3000

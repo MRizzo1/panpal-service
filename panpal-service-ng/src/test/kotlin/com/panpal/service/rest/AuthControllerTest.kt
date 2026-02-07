@@ -4,6 +4,7 @@ import com.panpal.service.BaseTest
 import org.junit.jupiter.api.Test
 import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 
@@ -43,5 +44,88 @@ class AuthControllerTest : BaseTest() {
                 .contentType(MediaType.APPLICATION_JSON)
         )
             .andExpect(status().isOk)
+    }
+
+    @Test
+    fun `PUT auth me returns 401 when not authenticated`() {
+        val requestBody = """
+            {
+                "email": "newemail@example.com",
+                "displayName": "New Name"
+            }
+        """.trimIndent()
+
+        mockMvc.perform(
+            put("/auth/me")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestBody)
+        )
+            .andExpect(status().isUnauthorized)
+    }
+
+    @Test
+    fun `PUT auth me updates user information when authenticated`() {
+        val auth0Id = "auth0|update-test-user"
+        val newEmail = "updated@example.com"
+        val newDisplayName = "Updated Name"
+
+        // First create the user
+        mockMvc.perform(
+            get("/auth/me")
+                .with(mockAuth(sub = auth0Id, email = "original@example.com", name = "Original Name"))
+                .contentType(MediaType.APPLICATION_JSON)
+        )
+            .andExpect(status().isOk)
+
+        // Now update the user
+        val requestBody = """
+            {
+                "email": "$newEmail",
+                "displayName": "$newDisplayName"
+            }
+        """.trimIndent()
+
+        mockMvc.perform(
+            put("/auth/me")
+                .with(mockAuth(sub = auth0Id, email = "original@example.com"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestBody)
+        )
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.auth0Id").value(auth0Id))
+            .andExpect(jsonPath("$.email").value(newEmail))
+            .andExpect(jsonPath("$.displayName").value(newDisplayName))
+    }
+
+    @Test
+    fun `PUT auth me updates only email when displayName is null`() {
+        val auth0Id = "auth0|partial-update-user"
+        val newEmail = "newemail@example.com"
+
+        // First create the user
+        mockMvc.perform(
+            get("/auth/me")
+                .with(mockAuth(sub = auth0Id, email = "old@example.com", name = "Original Name"))
+                .contentType(MediaType.APPLICATION_JSON)
+        )
+            .andExpect(status().isOk)
+
+        // Update only email
+        val requestBody = """
+            {
+                "email": "$newEmail",
+                "displayName": null
+            }
+        """.trimIndent()
+
+        mockMvc.perform(
+            put("/auth/me")
+                .with(mockAuth(sub = auth0Id, email = "old@example.com"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestBody)
+        )
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.email").value(newEmail))
+            .andExpect(jsonPath("$.displayName").value("Original Name"))
     }
 }

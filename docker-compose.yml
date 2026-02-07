@@ -1,6 +1,21 @@
 version: '3.8'
 
 services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: panpal-app
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/panpal_db
+      SPRING_DATASOURCE_USERNAME: panpal_user
+      SPRING_DATASOURCE_PASSWORD: panpal_pwd
+    depends_on:
+      - db
+    restart: unless-stopped
+
   db:
     image: postgres:18.1
     container_name: postgres_18_db
@@ -12,5 +27,7 @@ services:
       POSTGRES_PASSWORD: panpal_pwd
     volumes:
       - postgres_data:/var/lib/postgresql
+    restart: unless-stopped
+
 volumes:
   postgres_data:

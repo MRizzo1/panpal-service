@@ -1,7 +1,12 @@
 package com.panpal.service.service
 
 import com.panpal.service.domain.UserEntity
+import com.panpal.service.mapping.toDto
 import com.panpal.service.repository.UserRepository
+import dto.request.auth.UpdateUserRequest
+import dto.response.auth.UserResponse
+import org.springframework.security.core.context.SecurityContextHolder
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.Instant
@@ -10,9 +15,17 @@ import java.time.Instant
 class UserService(
     private val userRepository: UserRepository
 ) {
+    private fun getCurrentAuth0Id(): String {
+        val authentication = SecurityContextHolder.getContext().authentication
+            as? JwtAuthenticationToken
+            ?: throw IllegalStateException("No JWT authentication found")
 
-    fun findByAuth0Id(auth0Id: String): UserEntity? {
-        return userRepository.findByAuth0Id(auth0Id)
+        return authentication.token.subject
+    }
+
+    private fun isAuthenticated(): Boolean {
+        val authentication = SecurityContextHolder.getContext().authentication
+        return authentication is JwtAuthenticationToken && authentication.isAuthenticated
     }
 
     @Transactional
@@ -27,14 +40,31 @@ class UserService(
             )
     }
 
+    fun getCurrentUser(): UserResponse {
+        val authentication = SecurityContextHolder.getContext().authentication
+            as? JwtAuthenticationToken
+            ?: throw IllegalStateException("No JWT authentication found")
+
+        val jwt = authentication.token
+        val auth0Id = jwt.subject
+        val email = jwt.getClaimAsString("email")
+        val displayName = jwt.getClaimAsString("name") ?: jwt.getClaimAsString("nickname")
+
+        val entity = getOrCreateUser(auth0Id, email, displayName)
+        return entity.toDto()
+    }
+
     @Transactional
-    fun updateUser(auth0Id: String, email: String?, displayName: String?): UserEntity {
+    fun updateUser(request: UpdateUserRequest): UserResponse {
+        val auth0Id = getCurrentAuth0Id()
         val user = userRepository.findByAuth0Id(auth0Id)
             ?: throw IllegalArgumentException("User not found with auth0Id: $auth0Id")
 
-        email?.let { user.email = it }
-        displayName?.let { user.displayName = it }
+        println("DEBUG: request.email is ${request.email}")
+        request.email?.let { user.email = it }
+        request.displayName?.let { user.displayName = it }
         
-        return userRepository.save(user)
+        val entity = userRepository.save(user)
+        return entity.toDto()
     }
 }

@@ -1,22 +1,22 @@
 package com.panpal.service.rest
 
-import com.panpal.service.security.CurrentUserService
 import com.panpal.service.service.UserService
 import dto.request.auth.UpdateUserRequest
 import dto.response.auth.UserResponse
 import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.responses.ApiResponses
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
+import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.*
 
 @RestController
 @RequestMapping("/auth")
 @SecurityRequirement(name = "bearerAuth")
 class AuthController(
-    private val currentUserService: CurrentUserService,
     private val userService: UserService
 ) {
 
@@ -33,17 +33,7 @@ class AuthController(
     )
     @GetMapping("/me")
     @ResponseStatus(HttpStatus.OK)
-    fun getCurrentUser(): UserResponse {
-        val user = currentUserService.getCurrentUser()
-        return UserResponse(
-            id = user.id!!,
-            auth0Id = user.auth0Id,
-            email = user.email,
-            displayName = user.displayName,
-            createdAt = user.createdAt,
-            updatedAt = user.updatedAt
-        )
-    }
+    fun getCurrentUser(): UserResponse = userService.getCurrentUser()
 
     @Operation(
         summary = "Update current user",
@@ -58,16 +48,10 @@ class AuthController(
     )
     @PutMapping("/me")
     @ResponseStatus(HttpStatus.OK)
-    fun updateCurrentUser(@Valid @RequestBody request: UpdateUserRequest): UserResponse {
-        val auth0Id = currentUserService.getCurrentAuth0Id()
-        val user = userService.updateUser(auth0Id, request.email, request.displayName)
-        return UserResponse(
-            id = user.id!!,
-            auth0Id = user.auth0Id,
-            email = user.email,
-            displayName = user.displayName,
-            createdAt = user.createdAt,
-            updatedAt = user.updatedAt
-        )
-    }
+    fun updateCurrentUser(
+        @RequestBody
+        @Validated
+        @Parameter(name = "Update current user request", description = "The data to update on current user")
+        request: UpdateUserRequest
+    ): UserResponse  = userService.updateUser(request)
 }

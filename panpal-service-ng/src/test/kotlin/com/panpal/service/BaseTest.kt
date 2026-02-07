@@ -1,5 +1,6 @@
 package com.panpal.service
 
+import com.panpal.service.client.AuthClient
 import com.panpal.service.config.TestSecurityConfig
 import com.panpal.service.domain.UserEntity
 import com.panpal.service.repository.UserRepository
@@ -28,13 +29,11 @@ abstract class BaseTest {
     lateinit var objectMapper: ObjectMapper
 
     @Autowired
+    lateinit var authClient: AuthClient
+
+    @Autowired
     lateinit var userRepository: UserRepository
 
-    /**
-     * Security Helper
-     * Creates a valid JWT Mock for MockMvc with the specific claims
-     * your SecurityConfig expects (permissions, email, etc).
-     */
     fun mockAuth(
         sub: String = "auth0|${UUID.randomUUID()}",
         email: String = "test-${UUID.randomUUID()}@panpal.com",
@@ -49,7 +48,6 @@ abstract class BaseTest {
         }
     }
 
-    // --- Data Helpers (Pattern based on your reference) ---
     fun saveTestUser(
         auth0Id: String = "auth0|${UUID.randomUUID()}",
         email: String = "user@example.com",

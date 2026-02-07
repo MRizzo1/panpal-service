@@ -6,6 +6,9 @@ import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
+import org.hibernate.annotations.CreationTimestamp
+import org.hibernate.annotations.UpdateTimestamp
+import org.springframework.data.annotation.CreatedDate
 import java.time.Instant
 
 @Entity
@@ -26,8 +29,10 @@ data class UserEntity(
     var displayName: String? = null,
 
     @Column(name = "created_at", updatable = false)
+    @CreationTimestamp
     val createdAt: Instant = Instant.now(),
 
     @Column(name = "updated_at")
+    @UpdateTimestamp
     var updatedAt: Instant = Instant.now()
 )

@@ -8,5 +8,5 @@ data class UpdateUserRequest(
     val email: String? = null,
 
     @Schema(description = "User display name", example = "John Doe")
-    val displayName: String? = null,
+    val displayName: String? = null
 )

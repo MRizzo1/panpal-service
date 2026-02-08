@@ -60,7 +60,6 @@ class UserService(
         val user = userRepository.findByAuth0Id(auth0Id)
             ?: throw IllegalArgumentException("User not found with auth0Id: $auth0Id")
 
-        println("DEBUG: request.email is ${request.email}")
         request.email?.let { user.email = it }
         request.displayName?.let { user.displayName = it }
         

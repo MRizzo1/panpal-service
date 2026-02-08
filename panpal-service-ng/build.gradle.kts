@@ -114,5 +114,5 @@ tasks.withType<JacocoReport> {
 
 val compileKotlin: KotlinCompile by tasks
 compileKotlin.compilerOptions {
-    freeCompilerArgs.set(listOf("-Xannotation-default-target=param-property"))
+    freeCompilerArgs.set(listOf("-Xannotation-default-target=param-property", "-java-parameters"))
 }

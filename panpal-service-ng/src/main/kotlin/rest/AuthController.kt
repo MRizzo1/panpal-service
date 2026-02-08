@@ -10,7 +10,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
-import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.*
 
 @RestController
@@ -49,8 +48,8 @@ class AuthController(
     @PutMapping("/me")
     @ResponseStatus(HttpStatus.OK)
     fun updateCurrentUser(
+        @Valid
         @RequestBody
-        @Validated
         @Parameter(name = "Update current user request", description = "The data to update on current user")
         request: UpdateUserRequest
     ): UserResponse  = userService.updateUser(request)

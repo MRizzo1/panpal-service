@@ -1,0 +1,71 @@
+package com.panpal.service.rest
+
+import com.panpal.service.service.MediaService
+import dto.response.media.MediaResponse
+import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.Parameter
+import io.swagger.v3.oas.annotations.responses.ApiResponse
+import io.swagger.v3.oas.annotations.responses.ApiResponses
+import io.swagger.v3.oas.annotations.security.SecurityRequirement
+import org.springframework.http.HttpStatus
+import org.springframework.http.MediaType
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.ResponseStatus
+import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.multipart.MultipartFile
+import java.util.UUID
+
+@RestController
+@RequestMapping("/media")
+@SecurityRequirement(name = "bearerAuth")
+class MediaController(
+    private val mediaService: MediaService
+) {
+
+    @Operation(
+        summary = "Upload cooking video or image",
+        description = "Uploads a file to Backblaze storage and queues it for AI analysis."
+    )
+    @ApiResponses(
+        value = [
+            ApiResponse(
+                responseCode = "200",
+                description = "Upload successful, analysis pending",
+            ),
+            ApiResponse(responseCode = "400", description = "Invalid file type or size"),
+            ApiResponse(responseCode = "401", description = "Unauthorized - You must be logged in"),
+            ApiResponse(responseCode = "500", description = "Storage or Database error")
+        ]
+    )
+    @PostMapping(
+        value = ["/upload"],
+        consumes = [MediaType.MULTIPART_FORM_DATA_VALUE],
+        produces = [MediaType.APPLICATION_JSON_VALUE]
+    )
+    @ResponseStatus(HttpStatus.OK)
+    fun uploadMedia(
+        @Parameter(description = "The video or image file to analyze", required = true)
+        @RequestParam("file")
+        file: MultipartFile,
+    ): MediaResponse = mediaService.uploadMedia(file)
+
+    @Operation(
+        summary = "Get a specific dish",
+        description = "Returns the details and AI feedback for a specific upload ID."
+    )
+    @ApiResponses(
+        value = [
+            ApiResponse(responseCode = "200", description = "Found"),
+            ApiResponse(responseCode = "404", description = "Dish not found (or belongs to another chef)")
+        ]
+    )
+    @GetMapping(value = ["/{id}"], produces = [MediaType.APPLICATION_JSON_VALUE])
+    fun getMedia(
+        @Parameter(description = "The UUID of the dish", required = true)
+        @PathVariable id: UUID,
+    ): MediaResponse = mediaService.getMedia(id)
+}

@@ -18,6 +18,8 @@ open class BaseTestClient {
 
     lateinit var client: WebTestClient
 
+    protected lateinit var rawClient: WebTestClient
+
     @Autowired
     @Qualifier("springSecurityFilterChain")
     lateinit var springSecurityFilterChain: Filter

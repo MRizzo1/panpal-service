@@ -15,7 +15,7 @@ import java.time.Instant
 class UserService(
     private val userRepository: UserRepository
 ) {
-    private fun getCurrentAuth0Id(): String {
+    fun getCurrentAuth0Id(): String {
         val authentication = SecurityContextHolder.getContext().authentication
             as? JwtAuthenticationToken
             ?: throw IllegalStateException("No JWT authentication found")
@@ -23,7 +23,7 @@ class UserService(
         return authentication.token.subject
     }
 
-    private fun isAuthenticated(): Boolean {
+    fun isAuthenticated(): Boolean {
         val authentication = SecurityContextHolder.getContext().authentication
         return authentication is JwtAuthenticationToken && authentication.isAuthenticated
     }

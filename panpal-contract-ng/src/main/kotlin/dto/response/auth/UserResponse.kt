@@ -2,11 +2,12 @@ package dto.response.auth
 
 import io.swagger.v3.oas.annotations.media.Schema
 import java.time.Instant
+import java.util.UUID
 
 @Schema(description = "Current authenticated user response")
 data class UserResponse(
-    @Schema(description = "User ID", example = "1")
-    val id: Long,
+    @Schema(description = "User ID")
+    val id: UUID,
 
     @Schema(description = "Auth0 user ID", example = "auth0|123456789")
     val auth0Id: String,

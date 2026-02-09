@@ -47,6 +47,7 @@ class S3StorageService(
     }
 
     override fun delete(fileUrl: String) {
-        // Implementation for deletion...
+        val key = fileUrl.substringAfterLast("/$bucketName/")
+        s3Client.deleteObject { it.bucket(bucketName).key(key) }
     }
 }

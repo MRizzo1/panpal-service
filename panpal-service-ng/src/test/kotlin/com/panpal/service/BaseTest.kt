@@ -2,16 +2,15 @@ package com.panpal.service
 
 import com.panpal.service.client.AuthClient
 import com.panpal.service.config.TestSecurityConfig
+import com.panpal.service.context.TestAuthContext
 import com.panpal.service.domain.UserEntity
 import com.panpal.service.repository.UserRepository
+import org.junit.jupiter.api.AfterEach
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
-import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt
 import org.springframework.context.annotation.Import
 import org.springframework.test.context.ActiveProfiles
-import org.springframework.test.web.servlet.MockMvc
-import org.springframework.test.web.servlet.request.RequestPostProcessor
 import tools.jackson.databind.ObjectMapper
 import java.time.Instant
 import java.util.UUID
@@ -23,9 +22,6 @@ import java.util.UUID
 abstract class BaseTest {
 
     @Autowired
-    lateinit var mockMvc: MockMvc
-
-    @Autowired
     lateinit var objectMapper: ObjectMapper
 
     @Autowired
@@ -33,19 +29,23 @@ abstract class BaseTest {
 
     @Autowired
     lateinit var userRepository: UserRepository
+    
+    @AfterEach
+    fun baseTearDown() {
+        TestAuthContext.clearMockUser()
+    }
 
-    fun mockAuth(
+    fun loginAs(
         sub: String = "auth0|${UUID.randomUUID()}",
         email: String = "test-${UUID.randomUUID()}@panpal.com",
         name: String = "Test User",
         permissions: List<String> = emptyList()
-    ): RequestPostProcessor {
-        return jwt().jwt { jwt ->
-            jwt.subject(sub)
-            jwt.claim("email", email)
-            jwt.claim("name", name)
-            jwt.claim("permissions", permissions)
-        }
+    ): TestAuthContext.MockUser {
+        return TestAuthContext.setMockUser(sub, email, name, permissions)
+    }
+
+    fun logout() {
+        TestAuthContext.clearMockUser()
     }
 
     fun saveTestUser(

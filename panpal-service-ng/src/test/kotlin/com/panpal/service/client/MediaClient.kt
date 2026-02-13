@@ -10,7 +10,7 @@ import org.springframework.web.multipart.MultipartFile
 import org.springframework.web.reactive.function.BodyInserters
 
 @Component
-class MediaClient : BaseTestClient()  {
+class MediaClient : BaseTestClient() {
     companion object {
         private const val RESOURCE_PATH = Constants.V1 + "/media"
     }

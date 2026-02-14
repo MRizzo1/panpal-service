@@ -1,9 +1,12 @@
 package com.panpal.service
 
 import com.panpal.service.client.AuthClient
+import com.panpal.service.client.MediaClient
 import com.panpal.service.config.TestSecurityConfig
+import com.panpal.service.config.TestStorageConfig
 import com.panpal.service.context.TestAuthContext
 import com.panpal.service.domain.UserEntity
+import com.panpal.service.repository.MediaRepository
 import com.panpal.service.repository.UserRepository
 import org.junit.jupiter.api.AfterEach
 import org.springframework.beans.factory.annotation.Autowired
@@ -18,7 +21,7 @@ import java.util.UUID
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Import(TestSecurityConfig::class)
+@Import(TestSecurityConfig::class, TestStorageConfig::class)
 abstract class BaseTest {
 
     @Autowired
@@ -29,6 +32,12 @@ abstract class BaseTest {
 
     @Autowired
     lateinit var userRepository: UserRepository
+
+    @Autowired
+    lateinit var mediaRepository: MediaRepository
+
+    @Autowired
+    lateinit var mediaClient: MediaClient
     
     @AfterEach
     fun baseTearDown() {

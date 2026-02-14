@@ -3,6 +3,6 @@ package com.panpal.service.storage
 import org.springframework.web.multipart.MultipartFile
 
 interface StorageService {
-    fun upload(file: MultipartFile): String // Returns the public URL
+    fun upload(file: MultipartFile): String
     fun delete(fileUrl: String)
 }

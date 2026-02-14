@@ -26,7 +26,7 @@ data class MediaResponse (
     val score: Int?,
 
     @Schema(description = "If the technique is dangerous", example = "false")
-    val isDangerous: Boolean,
+    val isDangerous: Boolean?,
 
     @Schema(description = "Advice by IA", example = "Watch those fingers!")
     val advice: String?,

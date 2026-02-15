@@ -7,9 +7,9 @@ spring:
   
   # --- DATABASE ---
   datasource:
-    url: ${DATABASE_URL:jdbc:postgresql://localhost:6432/panpal_db}
-    username: ${DATABASE_USERNAME:panpal_user}
-    password: ${DATABASE_PASSWORD:panpal_pwd}
+    url: ${DATABASE_URL:db_url}
+    username: ${DATABASE_USERNAME:db_user}
+    password: ${DATABASE_PASSWORD:db_pwd}
     driver-class-name: org.postgresql.Driver
   
   # --- JPA / HIBERNATE ---
@@ -45,15 +45,15 @@ auth0:
 storage:
   endpoint: https://s3.us-east-005.backblazeb2.com
   region: us-east-005
-  bucket-name: ${STORAGE_BUCKET_NAME:panpal-media}
+  bucket-name: ${STORAGE_BUCKET_NAME:bucket_name}
   access-key: ${STORAGE_ACCESS_KEY:bucket_access_key}
   secret-key: ${STORAGE_SECRET_KEY:bucket_secret_key}
 
 # --- GOOGLE GEMINI AI ---
 gemini:
   enabled: true
-  api-key: ${GEMINI_API_KEY:your_gemini_key_here}
-  model-name: ${GEMINI_MODEL:gemini-2.5-flash}
+  api-key: ${GEMINI_API_KEY:gemini_api_key}
+  model-name: ${GEMINI_MODEL:gemini_model}
   base-url: https://generativelanguage.googleapis.com/v1beta
 
 # --- FRONTEND CONNECTION ---

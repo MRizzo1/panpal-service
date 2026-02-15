@@ -18,11 +18,13 @@ import java.util.UUID
 import com.panpal.service.service.ai.CookingAnalysisService
 import dto.ProcessingStatusType
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.scheduling.annotation.Async
 
 @Service
 class MediaService(
     private val storageService: StorageService,
     private val userService: UserService,
+    private val chefService: ChefService,
     private val mediaRepository: MediaRepository
 ) {
     @Autowired(required = false)
@@ -44,35 +46,9 @@ class MediaService(
             )
         )
 
-        triggerAnalysis(entity)
+        chefService.cookFeedback(entity.id!!)
 
         return entity.toDto()
-    }
-
-    fun triggerAnalysis(entity: MediaEntity) {
-        val analysisService = cookingAnalysisService ?: run {
-            logger.warn("CookingAnalysisService not available, skipping analysis for media ${entity.id}")
-            return
-        }
-        
-        analysisService.analyzeImage(entity.fileUrl)
-            .subscribe(
-                { result ->
-                    entity.dishTitle = result.dishTitle
-                    entity.score = result.score
-                    entity.isDangerous = result.isDangerous
-                    entity.feedbackText = result.feedback
-                    entity.status = ProcessingStatusType.COMPLETED
-                    mediaRepository.save(entity)
-                    logger.info("Analysis completed for media ${entity.id}")
-                },
-                { error ->
-                    logger.error("Analysis failed for media ${entity.id}: ${error.message}")
-                    entity.status = ProcessingStatusType.FAILED
-                    entity.feedbackText = "Analysis failed: ${error.message}"
-                    mediaRepository.save(entity)
-                }
-            )
     }
 
     @Transactional
@@ -81,10 +57,13 @@ class MediaService(
         val entity = mediaRepository.findByIdAndUploadedBy(id, currentUserId)
             ?: throw EntityNotFoundException("Media with id $id not found")
 
+        // Reset state
         entity.status = ProcessingStatusType.PENDING
+        entity.feedbackText = null
         mediaRepository.save(entity)
 
-        triggerAnalysis(entity)
+        // Trigger Async
+        chefService.cookFeedback(entity.id!!)
 
         return entity.toDto()
     }

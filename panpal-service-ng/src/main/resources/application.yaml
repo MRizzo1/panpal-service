@@ -51,8 +51,10 @@ storage:
 
 # --- GOOGLE GEMINI AI ---
 gemini:
+  enabled: true
   api-key: ${GEMINI_API_KEY:your_gemini_key_here}
-  url: https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent
+  model-name: ${GEMINI_MODEL:gemini-2.5-flash}
+  base-url: https://generativelanguage.googleapis.com/v1beta
 
 # --- FRONTEND CONNECTION ---
 cors:

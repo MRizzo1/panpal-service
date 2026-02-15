@@ -68,4 +68,20 @@ class MediaController(
         @Parameter(description = "The UUID of the dish", required = true)
         @PathVariable id: UUID,
     ): MediaResponse = mediaService.getMedia(id)
+
+    @Operation(
+        summary = "Re-analyze cooking media",
+        description = "Triggers a new AI analysis for an existing upload. Useful if the initial analysis failed or you want updated feedback."
+    )
+    @ApiResponses(
+        value = [
+            ApiResponse(responseCode = "200", description = "Re-analysis triggered"),
+            ApiResponse(responseCode = "404", description = "Media not found")
+        ]
+    )
+    @PostMapping(value = ["/{id}/analyze"], produces = [MediaType.APPLICATION_JSON_VALUE])
+    fun reanalyzeMedia(
+        @Parameter(description = "The UUID of the media to re-analyze", required = true)
+        @PathVariable id: UUID,
+    ): MediaResponse = mediaService.reanalyzeMedia(id)
 }

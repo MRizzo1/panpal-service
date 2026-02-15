@@ -1,6 +1,6 @@
 package com.panpal.service.config
 
-import com.panpal.service.storage.StorageService
+import com.panpal.service.service.storage.StorageService
 import org.springframework.boot.test.context.TestConfiguration
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Primary

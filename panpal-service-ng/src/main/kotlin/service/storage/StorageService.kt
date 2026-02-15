@@ -1,4 +1,4 @@
-package com.panpal.service.storage
+package com.panpal.service.service.storage
 
 import org.springframework.web.multipart.MultipartFile
 

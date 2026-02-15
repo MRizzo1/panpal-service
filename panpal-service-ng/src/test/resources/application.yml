@@ -34,3 +34,9 @@ storage:
   bucket-name: ${STORAGE_BUCKET_NAME:panpal-media}
   access-key: ${STORAGE_ACCESS_KEY:bucket_access_key}
   secret-key: ${STORAGE_SECRET_KEY:bucket_secret_key}
+
+gemini:
+  enabled: false
+  api-key: test-key
+  base-url: https://generativelanguage.googleapis.com/v1beta
+  model-name: gemini-1.5-flash

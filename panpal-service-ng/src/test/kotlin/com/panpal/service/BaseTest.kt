@@ -5,14 +5,18 @@ import com.panpal.service.client.MediaClient
 import com.panpal.service.config.TestSecurityConfig
 import com.panpal.service.config.TestStorageConfig
 import com.panpal.service.context.TestAuthContext
+import com.panpal.service.domain.MediaEntity
 import com.panpal.service.domain.UserEntity
 import com.panpal.service.repository.MediaRepository
 import com.panpal.service.repository.UserRepository
+import dto.MediaType
+import dto.ProcessingStatusType
 import org.junit.jupiter.api.AfterEach
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.context.annotation.Import
+import org.springframework.mock.web.MockMultipartFile
 import org.springframework.test.context.ActiveProfiles
 import tools.jackson.databind.ObjectMapper
 import java.time.Instant
@@ -70,6 +74,34 @@ abstract class BaseTest {
             updatedAt = Instant.now()
         )
         return userRepository.save(user)
+    }
+
+    fun createTestFile(
+        name: String = "test-image.jpg",
+        contentType: String = "image/jpeg",
+        content: ByteArray = "test image content".toByteArray()
+    ): MockMultipartFile {
+        return MockMultipartFile("file", name, contentType, content)
+    }
+
+    fun saveTestMedia(
+        uploadedBy: String,
+        fileUrl: String = "https://test-storage.example.com/test-bucket/test-file.jpg",
+        mediaType: MediaType = MediaType.IMAGE,
+        status: ProcessingStatusType = ProcessingStatusType.PENDING,
+        isDangerous: Boolean = false,
+        feedback: String? = null
+    ): MediaEntity {
+        return mediaRepository.save(
+            MediaEntity(
+                uploadedBy = uploadedBy,
+                fileUrl = fileUrl,
+                mediaType = mediaType,
+                status = status,
+                isDangerous = isDangerous,
+                feedbackText = feedback
+            )
+        )
     }
 
     fun readFile(path: String): String {

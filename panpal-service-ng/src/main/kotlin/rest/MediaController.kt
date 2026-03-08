@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
+import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
@@ -84,4 +85,20 @@ class MediaController(
         @Parameter(description = "The UUID of the media to re-analyze", required = true)
         @PathVariable id: UUID,
     ): MediaResponse = mediaService.reanalyzeMedia(id)
+
+    @Operation(
+        summary = "Delete cooking media",
+        description = "Delete media if it belongs to the authenticated user. This will mark the media as deleted and remove the file from storage, but keep the record for audit purposes."
+    )
+    @ApiResponses(
+        value = [
+            ApiResponse(responseCode = "200", description = "Deletion triggered"),
+            ApiResponse(responseCode = "404", description = "Media not found")
+        ]
+    )
+    @DeleteMapping(value = ["/{id}"], produces = [MediaType.APPLICATION_JSON_VALUE])
+    fun deleteMedia(
+        @Parameter(description = "The UUID of the media to delete", required = true)
+        @PathVariable id: UUID,
+    ) = mediaService.deleteMedia(id)
 }

@@ -12,7 +12,7 @@ import org.springframework.context.annotation.Primary
 import org.springframework.web.reactive.function.client.WebClient
 
 @Configuration
-@ConditionalOnProperty(name = ["clients.ms-document-processor.url"])
+@ConditionalOnProperty(name = ["clients.panpal-service.url"])
 class ClientsConfig {
 
     @ConditionalOnProperty(name = ["spring.security.oauth2.resourceserver.jwt.jwk-set-uri", "clients.panpal-service.url"])

@@ -46,4 +46,28 @@ class MediaClient : BaseTestClient() {
             .body(BodyInserters.fromMultipartData(builder.build()))
             .exchange()
     }
+
+    fun deleteMedia(id: UUID): WebTestClient.ResponseSpec {
+        return client.delete()
+            .uri("$RESOURCE_PATH/$id")
+            .exchange()
+    }
+
+    fun deleteMediaUnauthenticated(id: UUID): WebTestClient.ResponseSpec {
+        return unauthClient.delete()
+            .uri("$RESOURCE_PATH/$id")
+            .exchange()
+    }
+
+    fun reAnalyzeMedia(id: UUID): WebTestClient.ResponseSpec {
+        return client.post()
+            .uri("$RESOURCE_PATH/${id}/analyze")
+            .exchange()
+    }
+
+    fun reAnalyzeMediaUnauthenticated(id: UUID): WebTestClient.ResponseSpec {
+        return unauthClient.post()
+            .uri("$RESOURCE_PATH/${id}/analyze")
+            .exchange()
+    }
 }

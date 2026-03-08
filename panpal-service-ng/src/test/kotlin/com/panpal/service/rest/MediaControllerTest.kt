@@ -28,31 +28,6 @@ class MediaControllerTest : BaseTest() {
         userRepository.deleteAll()
     }
 
-    private fun createTestFile(
-        name: String = "test-image.jpg",
-        contentType: String = "image/jpeg",
-        content: ByteArray = "test image content".toByteArray()
-    ): MockMultipartFile {
-        return MockMultipartFile("file", name, contentType, content)
-    }
-
-    private fun saveTestMedia(
-        uploadedBy: String,
-        fileUrl: String = "https://test-storage.example.com/test-bucket/test-file.jpg",
-        mediaType: MediaType = MediaType.IMAGE,
-        status: ProcessingStatusType = ProcessingStatusType.PENDING,
-        isDangerous: Boolean = false
-    ): MediaEntity {
-        return mediaRepository.save(
-            MediaEntity(
-                uploadedBy = uploadedBy,
-                fileUrl = fileUrl,
-                mediaType = mediaType,
-                status = status,
-                isDangerous = isDangerous
-            )
-        )
-    }
 
     @DisplayName("POST /media/upload")
     @Nested
@@ -126,6 +101,102 @@ class MediaControllerTest : BaseTest() {
 
             val nonExistentId = UUID.randomUUID()
             mediaClient.getMedia(nonExistentId).expectStatus().isNotFound
+        }
+
+        @Test
+        fun `Get media returns 404 when media belongs to another user`() {
+            val otherUserId = "auth0|mario"
+            val secretMedia = saveTestMedia(uploadedBy = otherUserId, fileUrl = "http://secret-pasta.jpg")
+
+            loginAs("auth0|luigi", "luigi@example.com")
+            mediaClient.getMedia(secretMedia.id!!)
+                .expectStatus().isNotFound
+        }
+    }
+
+    @DisplayName("PUT /media/{id}/analyze")
+    @Nested
+    inner class ReanalyzeMedia {
+
+        @Test
+        fun `Reanalyze returns 401 when not authenticated`() {
+            val mediaId = UUID.randomUUID()
+            mediaClient.reAnalyzeMediaUnauthenticated(mediaId).expectStatus().isUnauthorized
+        }
+
+        @Test
+        fun `Reanalyze resets status to PENDING`() {
+            testUser = loginAs("auth0|retry-user", "retry@panpal.com")
+
+            val media = saveTestMedia(
+                uploadedBy = testUser.sub,
+                status = ProcessingStatusType.FAILED,
+                feedback = "Old error"
+            )
+
+            val response = testRestRequestAndObtainBodyByStatus<MediaResponse>(
+                mediaClient.reAnalyzeMedia(media.id!!)
+            )!!
+
+            assertEquals(media.id, response.id)
+            assertEquals(ProcessingStatusType.PENDING, response.status)
+
+            val updatedEntity = mediaRepository.findById(media.id!!).get()
+            assertEquals(ProcessingStatusType.PENDING, updatedEntity.status)
+        }
+
+        @Test
+        fun `Cannot reanalyze someone else's media`() {
+            val marioId = "auth0|mario"
+            val media = saveTestMedia(uploadedBy = marioId)
+
+            loginAs("auth0|luigi", "luigi@panpal.com")
+
+            mediaClient.reAnalyzeMedia(media.id!!)
+                .expectStatus().isNotFound
+        }
+    }
+
+    @DisplayName("DELETE /media/{id}")
+    @Nested
+    inner class DeleteMedia {
+
+        @Test
+        fun `Delete returns 401 when not authenticated`() {
+            val mediaId = UUID.randomUUID()
+            mediaClient.deleteMediaUnauthenticated(mediaId).expectStatus().isUnauthorized
+        }
+
+        @Test
+        fun `Delete performs soft delete when authenticated`() {
+            testUser = loginAs("auth0|deleter", "delete@panpal.com")
+            val media = saveTestMedia(uploadedBy = testUser.sub)
+
+            mediaClient.deleteMedia(media.id!!)
+                .expectStatus().isOk
+
+            mediaClient.getMedia(media.id!!)
+                .expectStatus().isNotFound
+
+            val deletedItem = mediaRepository.findAllByDeletedAtBefore(java.time.Instant.now())
+                .find { it.id == media.id }
+
+            assertNotNull(deletedItem) // It exists in the "Trash"
+            assertNotNull(deletedItem.deletedAt) // Timestamp is set
+        }
+
+        @Test
+        fun `Cannot delete someone else's media`() {
+            val marioId = "auth0|mario"
+            val media = saveTestMedia(uploadedBy = marioId)
+
+            loginAs("auth0|luigi", "luigi@panpal.com")
+
+            mediaClient.deleteMedia(media.id!!)
+                .expectStatus().isNotFound
+
+            val stillExists = mediaRepository.existsById(media.id)
+            assertEquals(true, stillExists)
         }
     }
 }

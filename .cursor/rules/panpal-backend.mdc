@@ -1,0 +1,25 @@
+---
+description: PanPal backend harness index — load AGENTS.md and domain skills from .claude/
+alwaysApply: true
+---
+
+# PanPal Backend Harness
+
+Canonical workflow: `AGENTS.md`. Claude entry: `CLAUDE.md` (`@AGENTS.md`). Product/stack: `stack.md`.
+
+Commands, agents, and skills live in `.claude/`. Load skills on demand; do not resident-load all of them.
+
+## Skill map
+
+| Domain | Skill |
+| ------ | ----- |
+| Session / planning / implement | `.claude/skills/panpal-backend/SKILL.md` |
+| Any Kotlin change | `code-style`, `naming-conventions`, `project-structure` |
+| Controllers / REST | `api-design` |
+| Services / AI / storage | `service-layer` |
+| JPA / Flyway | `data-layer` |
+| Review / PR | `review-checklist` |
+| Git | `git-practices` |
+| Tests | `test-automation` |
+
+Verify with Gradle (`./gradlew :panpal-contract-ng:compileKotlin`, `./gradlew :panpal-service-ng:test`), not frontend lint.

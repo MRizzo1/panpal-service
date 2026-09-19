@@ -1,12 +1,17 @@
 package com.panpal.service.rest
 
 import com.panpal.service.service.MediaService
+import dto.ProcessingStatusType
 import dto.response.media.MediaResponse
+import dto.response.media.MediasResponse
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.responses.ApiResponses
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
+import org.springframework.data.domain.Pageable
+import org.springframework.data.domain.Sort
+import org.springframework.data.web.PageableDefault
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.web.bind.annotation.DeleteMapping
@@ -53,6 +58,36 @@ class MediaController(
         @RequestParam("file")
         file: MultipartFile,
     ): MediaResponse = mediaService.uploadMedia(file)
+
+    @Operation(
+        summary = "List my uploads",
+        description = "Returns all uploads for the authenticated user, with optional filters by status, score range, and danger flag."
+    )
+    @ApiResponses(
+        value = [
+            ApiResponse(responseCode = "200", description = "List of uploads"),
+            ApiResponse(responseCode = "401", description = "Unauthorized")
+        ]
+    )
+    @GetMapping(produces = [MediaType.APPLICATION_JSON_VALUE])
+    @ResponseStatus(HttpStatus.OK)
+    fun listMedia(
+        @PageableDefault(
+            size = 10,
+            page = 0,
+            sort = ["createdAt", "updatedAt"],
+            direction = Sort.Direction.DESC
+        )
+        pageRequest: Pageable,
+        @Parameter(description = "Filter by processing status (PENDING, COMPLETED, FAILED)")
+        @RequestParam(required = false) status: ProcessingStatusType?,
+        @Parameter(description = "Minimum score filter (inclusive)")
+        @RequestParam(required = false) minScore: Int?,
+        @Parameter(description = "Maximum score filter (inclusive)")
+        @RequestParam(required = false) maxScore: Int?,
+        @Parameter(description = "Filter by dangerous flag")
+        @RequestParam(required = false) isDangerous: Boolean?
+    ): MediasResponse = mediaService.listMedia(pageRequest, status, minScore, maxScore, isDangerous)
 
     @Operation(
         summary = "Get a specific dish",

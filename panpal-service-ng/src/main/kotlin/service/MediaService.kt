@@ -15,10 +15,9 @@ import org.springframework.web.multipart.MultipartFile
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 import java.util.UUID
-import com.panpal.service.service.ai.CookingAnalysisService
 import dto.ProcessingStatusType
-import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.scheduling.annotation.Async
+import dto.response.media.MediasResponse
+import org.springframework.data.domain.Pageable
 
 @Service
 class MediaService(
@@ -27,9 +26,6 @@ class MediaService(
     private val chefService: ChefService,
     private val mediaRepository: MediaRepository
 ) {
-    @Autowired(required = false)
-    private var cookingAnalysisService: CookingAnalysisService? = null
-
     companion object {
         private val logger = LoggerFactory.getLogger(MediaService::class.java)
     }
@@ -68,9 +64,21 @@ class MediaService(
         return entity.toDto()
     }
 
+    fun listMedia(
+        pageRequest: Pageable,
+        status: ProcessingStatusType?,
+        minScore: Int?,
+        maxScore: Int?,
+        isDangerous: Boolean?
+    ): MediasResponse {
+        val currentUserId = userService.getCurrentAuth0Id()
+        return mediaRepository.findAllByFilters(pageRequest, currentUserId, status, minScore, maxScore, isDangerous).toDto()
+    }
+
     fun getMedia(id: UUID): MediaResponse {
-        val entity = mediaRepository.findById(id)
-            .orElseThrow { EntityNotFoundException("Media with id $id not found") }
+        val currentUserId = userService.getCurrentAuth0Id()
+        val entity = mediaRepository.findByIdAndUploadedByAndDeletedAtIsNull(id, currentUserId)
+            ?: throw EntityNotFoundException("Media with id $id not found")
         return entity.toDto()
     }
 

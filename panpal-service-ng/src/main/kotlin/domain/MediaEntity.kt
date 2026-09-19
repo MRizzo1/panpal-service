@@ -11,7 +11,6 @@ import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
 import org.hibernate.annotations.CreationTimestamp
-import org.hibernate.annotations.SQLDelete
 import org.hibernate.annotations.UpdateTimestamp
 import java.time.Instant
 import java.util.UUID
@@ -41,7 +40,7 @@ data class MediaEntity(
     @Column(name = "score")
     var score: Int? = null,
 
-    @Column(name = "is_dangerous", columnDefinition = "TINYINT(1)", nullable = false)
+    @Column(name = "is_dangerous", nullable = false)
     var isDangerous: Boolean = false,
 
     @Column(columnDefinition = "TEXT")

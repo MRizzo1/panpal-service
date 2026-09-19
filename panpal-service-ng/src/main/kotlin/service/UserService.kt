@@ -30,14 +30,20 @@ class UserService(
 
     @Transactional
     fun getOrCreateUser(auth0Id: String, email: String?, displayName: String?): UserEntity {
-        return userRepository.findByAuth0Id(auth0Id)
-            ?: userRepository.save(
-                UserEntity(
-                    auth0Id = auth0Id,
-                    email = email,
-                    displayName = displayName
-                )
+        val existingUser = userRepository.findByAuth0Id(auth0Id)
+        if (existingUser != null) {
+            var updated = false
+            email?.let { if (it != existingUser.email) { existingUser.email = it; updated = true } }
+            displayName?.let { if (it != existingUser.displayName) { existingUser.displayName = it; updated = true } }
+            return if (updated) userRepository.save(existingUser) else existingUser
+        }
+        return userRepository.save(
+            UserEntity(
+                auth0Id = auth0Id,
+                email = email,
+                displayName = displayName
             )
+        )
     }
 
     fun getCurrentUser(): UserResponse {

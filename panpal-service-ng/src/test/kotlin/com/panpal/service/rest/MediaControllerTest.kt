@@ -112,6 +112,22 @@ class MediaControllerTest : BaseTest() {
             mediaClient.getMedia(secretMedia.id!!)
                 .expectStatus().isNotFound
         }
+
+        @Test
+        fun `Get media returns 404 when media is soft deleted`() {
+            testUser = loginAs(
+                sub = "auth0|deleted-media-user",
+                email = "deleted@example.com",
+                name = "Deleted User"
+            )
+
+            val deletedMedia = saveTestMedia(uploadedBy = testUser.sub)
+            deletedMedia.deletedAt = java.time.Instant.now()
+            mediaRepository.save(deletedMedia)
+
+            mediaClient.getMedia(deletedMedia.id!!)
+                .expectStatus().isNotFound
+        }
     }
 
     @DisplayName("PUT /media/{id}/analyze")

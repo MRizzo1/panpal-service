@@ -1,7 +1,6 @@
 package com.panpal.service.service.ai
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import dto.response.ai.AIResponse
 import dto.response.ai.CookingAnalysisResponse
 import org.slf4j.LoggerFactory
@@ -81,7 +80,8 @@ Respond ONLY with a valid JSON object in this exact format (no markdown, no extr
                 "temperature" to 0.4,
                 "topK" to 32,
                 "topP" to 1,
-                "maxOutputTokens" to 1024
+                "maxOutputTokens" to 4096,
+                "responseMimeType" to "application/json"
             )
         )
     }

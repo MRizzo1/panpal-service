@@ -31,6 +31,14 @@ class MediaClient (
                 .awaitBody()
         }
 
+    fun getMedias(): MediaResponse =
+        runBlocking {
+            webClient.get()
+                .uri(url)
+                .retrieve()
+                .awaitBody()
+        }
+
     fun uploadMedia(file: MultipartFile): MediaResponse =
         runBlocking {
             val builder = MultipartBodyBuilder()

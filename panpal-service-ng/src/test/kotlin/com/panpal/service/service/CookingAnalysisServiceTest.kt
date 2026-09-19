@@ -1,7 +1,6 @@
 package com.panpal.service.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.registerKotlinModule
+import tools.jackson.databind.json.JsonMapper
 import com.panpal.service.service.ai.CookingAnalysisService
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -22,7 +21,7 @@ class CookingAnalysisServiceTest {
 
     private lateinit var mockWebServer: MockWebServer
     private lateinit var cookingAnalysisService: CookingAnalysisService
-    private val objectMapper = ObjectMapper().registerKotlinModule()
+    private val objectMapper = JsonMapper.builder().build()
 
     @BeforeEach
     fun setUp() {

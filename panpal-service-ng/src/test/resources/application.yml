@@ -1,6 +1,6 @@
 spring:
   datasource:
-    url: ${DATABASE_URL:jdbc:postgresql://localhost:6432/panpal_db}
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:6432/panpal_db?sslmode=disable}
     username: ${DATABASE_USERNAME:panpal_user}
     password: ${DATABASE_PASSWORD:panpal_pwd}
     driver-class-name: org.postgresql.Driver

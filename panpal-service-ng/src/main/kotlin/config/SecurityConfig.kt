@@ -2,9 +2,12 @@ package com.panpal.service.config
 
 import com.panpal.service.security.AudienceValidator
 import org.springframework.beans.factory.annotation.Value
+import org.springframework.cache.Cache
+import org.springframework.cache.concurrent.ConcurrentMapCache
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Profile
+import org.springframework.http.client.SimpleClientHttpRequestFactory
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
@@ -12,9 +15,12 @@ import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator
 import org.springframework.security.oauth2.core.OAuth2TokenValidator
 import org.springframework.security.oauth2.jwt.*
 import org.springframework.security.web.SecurityFilterChain
+import org.springframework.web.client.RestOperations
+import org.springframework.web.client.RestTemplate
 import org.springframework.web.cors.CorsConfiguration
 import org.springframework.web.cors.CorsConfigurationSource
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource
+import java.time.Duration
 
 @Configuration
 @EnableWebSecurity
@@ -33,7 +39,10 @@ class SecurityConfig {
 
     @Bean
     fun jwtDecoder(): JwtDecoder {
-        val jwtDecoder = JwtDecoders.fromOidcIssuerLocation<JwtDecoder>(issuer) as NimbusJwtDecoder
+        val jwtDecoder = NimbusJwtDecoder.withIssuerLocation(issuer)
+            .restOperations(jwksRestOperations())
+            .cache(jwksCache())
+            .build()
         val audienceValidator: OAuth2TokenValidator<Jwt> = AudienceValidator(audience)
         val withIssuer: OAuth2TokenValidator<Jwt> = JwtValidators.createDefaultWithIssuer(issuer)
         val withAudience: OAuth2TokenValidator<Jwt> = DelegatingOAuth2TokenValidator(withIssuer, audienceValidator)
@@ -73,4 +82,18 @@ class SecurityConfig {
         return http.build()
     }
 
+    companion object {
+        internal const val JWKS_TIMEOUT_SECONDS = 5L
+        internal const val JWKS_CACHE_NAME = "jwks"
+
+        internal fun jwksRestOperations(): RestOperations {
+            val requestFactory = SimpleClientHttpRequestFactory()
+            val timeout = Duration.ofSeconds(JWKS_TIMEOUT_SECONDS)
+            requestFactory.setConnectTimeout(timeout)
+            requestFactory.setReadTimeout(timeout)
+            return RestTemplate(requestFactory)
+        }
+
+        internal fun jwksCache(): Cache = ConcurrentMapCache(JWKS_CACHE_NAME)
+    }
 }

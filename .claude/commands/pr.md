@@ -32,7 +32,7 @@ Read each changed file to understand what was modified and why.
 Before drafting:
 
 - `./gradlew :panpal-service-ng:compileKotlin` — must pass (also compile the contract module if DTOs changed).
-- Targeted tests for new/changed endpoints when practical. Postgres must be on `localhost:6432`.
+- Targeted tests for new/changed endpoints when practical (`*ControllerTest` on `BaseTest`, `loginAs()`). Postgres must be on `localhost:6432`.
 - No uncommitted changes (warn if found).
 - Branch pushed to remote (push if not).
 

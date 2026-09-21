@@ -72,7 +72,7 @@ This command writes code. `/plan` produces the plan. Do not start without a plan
 
 ### Phase 5: Tests & Self-Review
 
-1. New or changed REST endpoints: add or update `*ControllerTest` on `BaseTest` (`loginAs`, fake storage, Gemini disabled / MockWebServer).
+1. New or changed REST endpoints: add or update `*ControllerTest` on `BaseTest`. Authenticate with `loginAs()` only. Reuse or add helpers on `BaseTest` / `BaseTestClient`. Fake storage; Gemini disabled / `TestAiConfig` / MockWebServer. See `test-automation`.
 2. Isolated AI/client logic: follow `CookingAnalysisServiceTest`.
 3. Run targeted tests when practical:
    `./gradlew :panpal-service-ng:test --tests com.panpal.service.rest.<Name>Test`
@@ -85,7 +85,7 @@ Final gate:
 - [ ] Flyway and entity match (if schema changed)
 - [ ] Controllers stay thin
 - [ ] No secrets committed
-- [ ] New endpoints have nested controller tests
+- [ ] New endpoints have nested controller tests on `BaseTest` with `loginAs()`
 - [ ] Compile clean on changed modules
 
 ## Compile Scope
@@ -95,6 +95,8 @@ Final gate:
 ## Tests
 
 - New/changed REST endpoints **do** get `*ControllerTest` coverage (see `test-automation`).
+- Auth is `loginAs()` through the HTTP test client. Do not add a second JWT helper in the test class.
+- Shared helpers go on `BaseTest` / `BaseTestClient`.
 - Do not add tests for docs, skills, or comment-only changes.
 - Do not introduce a new test framework.
 

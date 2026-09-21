@@ -20,6 +20,6 @@ Commands, agents, and skills live in `.claude/`. Load skills on demand; do not r
 | JPA / Flyway | `data-layer` |
 | Review / PR | `review-checklist` |
 | Git | `git-practices` |
-| Tests | `test-automation` |
+| Tests | `test-automation` (`loginAs`, helpers on `BaseTest`) |
 
 Verify with Gradle (`./gradlew :panpal-contract-ng:compileKotlin`, `./gradlew :panpal-service-ng:test`), not frontend lint.

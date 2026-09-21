@@ -41,7 +41,7 @@ This is the source of truth for project-level technical choices. Update it when 
 - Controllers stay thin: parse, validate, authorize, call a service, return a DTO.
 - Services own `@Transactional` boundaries. Do not hold a transaction across S3 or Gemini calls.
 - Errors return `{ "message": "..." }` via `GlobalExceptionHandler`.
-- Tests extend `BaseTest` / `BaseTestClient`, use `loginAs()`, fake storage, and `gemini.enabled: false`.
+- Tests extend `BaseTest` / `BaseTestClient`, authenticate with `loginAs()` only, and put shared helpers on those classes. Fake storage; `gemini.enabled: false` unless using `TestAiConfig` or MockWebServer.
 
 ## Local Run
 

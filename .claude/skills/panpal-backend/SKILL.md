@@ -55,15 +55,15 @@ panpal-service-ng/src/test/kotlin/com/panpal/service/
 | Business rules, async AI, storage wrappers   | `service-layer`      | `service/`, `@Transactional`, `@Async`       |
 | Entities, Flyway, repositories               | `data-layer`         | `domain/`, `repository/`, `db/migration/`    |
 | Preparing a PR or reviewing code             | `review-checklist`   | Before opening a PR or reviewing             |
-| Writing tests                                | `test-automation`    | New/changed REST endpoints or asked tests    |
+| Writing tests                                | `test-automation`    | New/changed REST endpoints or asked tests. `loginAs()`, helpers on `BaseTest`. |
 | Branches, commits, PRs                       | `git-practices`      | Git operations                               |
 
 ## Integration Points
 
-- **Auth0:** JWT resource server + `AudienceValidator`. Tests use `TestSecurityConfig` + `loginAs()`.
+- **Auth0:** JWT resource server + `AudienceValidator`. Tests use `TestSecurityConfig` + `loginAs()` via `BaseTest` / `BaseTestClient`. Do not mint JWTs in individual tests.
 - **Flyway:** `classpath:db/migration`. JPA `ddl-auto: validate`.
 - **Storage:** `StorageService` (prod `S3StorageConfig`, tests `TestStorageConfig`).
-- **AI:** `CookingAnalysisService` + `@Async` `ChefService`. Tests disable Gemini or use MockWebServer.
+- **AI:** `CookingAnalysisService` + `@Async` `ChefService`. Tests disable Gemini (`gemini.enabled: false`) or use `TestAiConfig` / MockWebServer. Shared test helpers live on `BaseTest`.
 
 ## PanPal-Specific Concerns
 
@@ -84,7 +84,7 @@ panpal-service-ng/src/test/kotlin/com/panpal/service/
   service-layer/       — transactions, wrappers, async AI
   data-layer/          — Flyway, JPA, repositories
   review-checklist/    — PR checklist
-  test-automation/     — BaseTest / controller tests
+  test-automation/     — BaseTest, loginAs, shared helpers, controller tests
   git-practices/       — branch, commit, PR conventions
 ```
 

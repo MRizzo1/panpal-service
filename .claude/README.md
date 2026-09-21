@@ -60,7 +60,7 @@ Use plain filenames and command names in this project; avoid legacy command pref
 | Skill             | When to Load                               |
 | ----------------- | ------------------------------------------ |
 | `git-practices`   | Branches, commits, PRs.                    |
-| `test-automation` | Testing standards and controller tests.    |
+| `test-automation` | Testing standards: `BaseTest`, `loginAs()`, shared helpers. |
 
 ## Record IDs
 

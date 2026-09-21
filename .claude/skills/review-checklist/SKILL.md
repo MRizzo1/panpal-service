@@ -45,5 +45,7 @@ Walk every changed file. Confirm the relevant items:
 
 ## Tests
 
-- New or changed REST endpoints have or update a `*ControllerTest`.
-- Tests extend `BaseTest` / `BaseTestClient` and use `loginAs()`.
+- New or changed REST endpoints have or update a `*ControllerTest` on `BaseTest`.
+- Tests extend `BaseTest` / `BaseTestClient` and authenticate with `loginAs()` only. Do not mint JWTs or set `SecurityContextHolder` in a test.
+- Reusable helpers (`saveTestMedia`, `createTestFile`, HTTP clients) live on `BaseTest` / `BaseTestClient`. Do not duplicate them in a test class.
+- Tests fake storage (`TestStorageConfig`) and disable or mock Gemini (`gemini.enabled: false` or `TestAiConfig` / MockWebServer).

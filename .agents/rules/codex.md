@@ -47,7 +47,7 @@ Claude-specific agents, commands, and skills live under `.claude/`.
 
 - `panpal-contract-ng`: API DTOs and enums (`dto.*`).
 - `panpal-service-ng`: controllers, services, repositories, entities, mappings, config.
-- Tests: `panpal-service-ng/src/test/kotlin/com/panpal/service/` extending `BaseTest`.
+- Tests: `panpal-service-ng/src/test/kotlin/com/panpal/service/` extending `BaseTest`. Authenticate with `loginAs()`. Shared helpers live on `BaseTest` / `BaseTestClient`.
 
 Project guidance lives outside application modules:
 
@@ -80,7 +80,7 @@ Project guidance lives outside application modules:
 Before finishing code changes, run the narrowest relevant checks:
 
 - `./gradlew :panpal-contract-ng:compileKotlin` when DTOs change.
-- `./gradlew :panpal-service-ng:test --tests <affected>` when endpoints or services change.
+- `./gradlew :panpal-service-ng:test --tests <affected>` when endpoints or services change. New endpoint tests extend `BaseTest` and use `loginAs()`.
 - Postgres must be up on `localhost:6432` for integration tests.
 
 If a check cannot run because the database or env is missing, report that clearly.

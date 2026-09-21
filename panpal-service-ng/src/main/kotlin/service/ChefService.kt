@@ -7,7 +7,6 @@ import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.scheduling.annotation.Async
 import org.springframework.stereotype.Service
-import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
 
 @Service
@@ -18,9 +17,11 @@ class ChefService(
     private val logger = LoggerFactory.getLogger(ChefService::class.java)
 
     @Async
-    @Transactional
     fun cookFeedback(mediaId: UUID) {
-        val entity = mediaRepository.findById(mediaId).orElse(null) ?: return
+        val entity = mediaRepository.findById(mediaId).orElse(null) ?: run {
+            logger.warn("Chef skipped media $mediaId: not found")
+            return
+        }
 
         val analysisService = cookingAnalysisService ?: run {
             logger.warn("CookingAnalysisService disabled. Skipping media $mediaId")

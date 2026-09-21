@@ -113,7 +113,7 @@ The `panpal-backend` skill is the project awareness index — it maps context to
 | Entities / Flyway / JPA | `data-layer`                                            |
 | Code review             | `review-checklist`                                      |
 | Git operations          | `git-practices`                                         |
-| Testing                 | `test-automation`                                       |
+| Testing                 | `test-automation` (`loginAs`, helpers on `BaseTest`)    |
 
 ### Skill Session Rule
 

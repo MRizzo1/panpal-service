@@ -104,3 +104,4 @@ Walk every dimension below and ask "what's the test?" Skip dimensions that don't
 - ALWAYS prioritize. P0 = must pass to ship, P1 = important, P2 = nice-to-have.
 - ALWAYS surface ambiguous requirements.
 - ALWAYS include at least one regression scenario unless genuinely greenfield.
+- When a scenario should become an automated test, describe it so `/implement` can follow `test-automation`: `*ControllerTest` extending `BaseTest`, authenticate with `loginAs()`, reuse `BaseTest` / `BaseTestClient` helpers. Do not recommend minting JWTs or `Thread.sleep` polling for analysis.

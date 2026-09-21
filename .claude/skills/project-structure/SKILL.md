@@ -49,7 +49,7 @@ panpal-service-ng/src/test/kotlin/com/panpal/service/
 - Controllers → `rest/`. Logic → `service/` (`ai/`, `storage/` when that is the concern).
 - JPA → `domain/` + `repository/`. Mappers → `mapping/`.
 - Migrations → `panpal-service-ng/src/main/resources/db/migration/`.
-- Tests → `src/test/kotlin/com/panpal/service/...` extending `BaseTest` / `BaseTestClient`.
+- Tests → `src/test/kotlin/com/panpal/service/...` extending `BaseTest` / `BaseTestClient`. Auth is `loginAs()`. Shared helpers belong on `BaseTest` / `BaseTestClient`, not in individual test classes.
 
 ## Hard Rules
 

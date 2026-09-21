@@ -70,3 +70,4 @@ Next:
 1. **No code, no fixes** — this command designs tests only.
 2. **Specific beats exhaustive** — tight scenarios traceable to the change.
 3. **Ambiguities are findings** — vague requirements are the most valuable thing to surface.
+4. **Automation follows `test-automation`** — when listing what `/implement` should cover, assume `*ControllerTest` on `BaseTest`, `loginAs()`, and helpers on `BaseTest` / `BaseTestClient`. Do not prescribe per-test JWT minting or sleep-polling for `@Async`.

@@ -30,7 +30,6 @@ class MediaService(
         private val logger = LoggerFactory.getLogger(MediaService::class.java)
     }
 
-    @Transactional
     fun uploadMedia(file: MultipartFile): MediaResponse {
         val url = storageService.upload(file)
 
@@ -47,18 +46,15 @@ class MediaService(
         return entity.toDto()
     }
 
-    @Transactional
     fun reanalyzeMedia(id: UUID): MediaResponse {
         val currentUserId = userService.getCurrentAuth0Id()
         val entity = mediaRepository.findByIdAndUploadedBy(id, currentUserId)
             ?: throw EntityNotFoundException("Media with id $id not found")
 
-        // Reset state
         entity.status = ProcessingStatusType.PENDING
         entity.feedbackText = null
         mediaRepository.save(entity)
 
-        // Trigger Async
         chefService.cookFeedback(entity.id!!)
 
         return entity.toDto()

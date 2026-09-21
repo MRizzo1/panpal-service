@@ -28,14 +28,22 @@ Rules for testing this backend. Follow existing JUnit 5 + Spring Boot patterns. 
 | Controller / API    | `src/test/kotlin/com/panpal/service/rest/`            |
 | Service             | `src/test/kotlin/com/panpal/service/service/`         |
 | Shared helpers      | `BaseTest.kt`, `BaseTestClient.kt`                    |
-| Fakes               | `config/TestSecurityConfig.kt`, `TestStorageConfig.kt` |
+| Fakes               | `config/TestSecurityConfig.kt`, `TestStorageConfig.kt`, `TestAiConfig.kt` |
+
+## Auth And Helpers
+
+- Authenticate **only** with `loginAs()` / `TestAuthContext`. `BaseTestClient` attaches the JWT on MockMvc. Copy `MediaControllerTest`.
+- Do **not** mint JWTs in a test (`Jwt.withTokenValue`, `JwtAuthenticationToken`, `SecurityContextHolder`). That is a second auth path.
+- Unauthenticated cases use the existing `*Unauthenticated` client methods, not a hand-rolled filter bypass.
+- Shared setup lives on `BaseTest` / `BaseTestClient`: `loginAs()`, `saveTestUser()`, `saveTestMedia()`, `createTestFile()`, and HTTP helpers. If a helper would be copied into a second test, add it there instead of nesting it in one class.
+- Do **not** poll with `Thread.sleep` / busy-wait for `@Async` analysis. Upload is specified to return `PENDING`. Exercise completed AI output through `TestAiConfig` or `CookingAnalysisServiceTest` + MockWebServer, not a timeout loop in `BaseTest`.
 
 ## Patterns
 
 - Extend `BaseTest` or `BaseTestClient`. `@ActiveProfiles("test")`.
-- Auth: `loginAs()` / `TestAuthContext`. Do not mint real Auth0 tokens.
 - Storage: `TestStorageConfig` fake. Do not call B2 from tests.
-- Gemini: `gemini.enabled: false` in test profile, or MockWebServer for unit-style AI tests.
+- Gemini: `gemini.enabled: false` in the test profile (Chef skips analysis). For analysis behavior, `@Import(TestAiConfig)` or follow `CookingAnalysisServiceTest` + MockWebServer. Do not call live Gemini.
+- Do not import `TestAiConfig` onto tests that assert the upload HTTP body stays `PENDING` unless that is the case under test — default tests expect `PENDING` because Gemini is disabled.
 - Use `@Nested` + `@DisplayName` per endpoint. Backtick method names.
 - Set up rows with `saveTestUser` / `saveTestMedia`. Clean up between tests.
 
@@ -53,12 +61,14 @@ Do not add Testcontainers unless that TBD in `stack.md` is decided.
 
 For each new/changed endpoint, cover at least:
 
-1. **Happy path** — authenticated, correct status and body.
+1. **Happy path** — authenticated with `loginAs()`, correct status and body.
 2. **Auth** — missing token → 401.
 3. **One error or ownership path** — 400 or 404.
 
 ## PR Quality Gate
 
-- [ ] New/changed REST endpoints have nested controller tests.
+- [ ] New/changed REST endpoints have nested controller tests on `BaseTest`.
+- [ ] Auth uses `loginAs()`; no per-test JWT construction.
+- [ ] New reusable helpers were added to `BaseTest` / `BaseTestClient`, not copied.
 - [ ] Tests use fakes, not live storage or Gemini.
 - [ ] Targeted Gradle test was run, or the PR states why not (DB down).

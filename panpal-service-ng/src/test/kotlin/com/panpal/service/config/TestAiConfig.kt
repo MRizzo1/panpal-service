@@ -17,7 +17,7 @@ class TestAiConfig {
     @Primary
     fun mockCookingAnalysisService(): CookingAnalysisService {
         val mockService = mock(CookingAnalysisService::class.java)
-        
+
         `when`(mockService.analyzeImage(any())).thenReturn(
             Mono.just(
                 CookingAnalysisResponse(
@@ -28,7 +28,7 @@ class TestAiConfig {
                 )
             )
         )
-        
+
         return mockService
     }
 }

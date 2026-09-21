@@ -126,7 +126,7 @@ status: draft
 
 - Architecture Decisions section (key choices and why).
 - Data Contracts section (DTOs, status codes, Flyway changes).
-- Testing Strategy section (`BaseTest` cases).
+- Testing Strategy section (`BaseTest` + `loginAs()` cases; shared helpers on `BaseTest` / `BaseTestClient`).
 - Open Questions section.
 - Non-Goals section.
 

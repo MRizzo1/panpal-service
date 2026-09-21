@@ -35,5 +35,5 @@ Follow these rules when changing persistence.
 
 - Integration tests use Postgres on `localhost:6432` (docker compose `db`).
 - Do not introduce Testcontainers unless that TBD in `stack.md` is decided.
-- Each test sets up its own rows via `BaseTest` helpers and cleans up.
+- Each test sets up its own rows via `BaseTest` helpers (`saveTestUser`, `saveTestMedia`) and cleans up. Do not add one-off row helpers in a test class when `BaseTest` already has them.
 - Never point tests at a shared dev database with real user data.

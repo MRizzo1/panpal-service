@@ -51,7 +51,9 @@ For each changed file, run the full checklist from `review-checklist/SKILL.md`.
 - **Upload validation** — missing size/type checks.
 - **AI output framing** — presented as authoritative; food-safety certainty.
 - **Unbounded lists** — list endpoints without `Pageable`.
-- **Missing tests** — new/changed REST endpoint without `*ControllerTest`.
+- **Missing tests** — new/changed REST endpoint without `*ControllerTest` on `BaseTest`.
+- **Parallel test auth** — minting JWTs or setting `SecurityContextHolder` instead of `loginAs()`.
+- **One-off test helpers** — copied setup that belongs on `BaseTest` / `BaseTestClient`.
 - **Orphaned code** — removed feature's DTOs, mappings, or migrations left inconsistent.
 
 ### Step 5: Present Findings

@@ -90,7 +90,11 @@ abstract class BaseTest {
         mediaType: MediaType = MediaType.IMAGE,
         status: ProcessingStatusType = ProcessingStatusType.PENDING,
         isDangerous: Boolean = false,
-        feedback: String? = null
+        feedback: String? = null,
+        feedbackTechnique: String? = null,
+        feedbackSafety: String? = null,
+        feedbackQuality: String? = null,
+        feedbackNextSteps: String? = null
     ): MediaEntity {
         return mediaRepository.save(
             MediaEntity(
@@ -99,7 +103,11 @@ abstract class BaseTest {
                 mediaType = mediaType,
                 status = status,
                 isDangerous = isDangerous,
-                feedbackText = feedback
+                feedbackText = feedback,
+                feedbackTechnique = feedbackTechnique,
+                feedbackSafety = feedbackSafety,
+                feedbackQuality = feedbackQuality,
+                feedbackNextSteps = feedbackNextSteps
             )
         )
     }

@@ -24,7 +24,11 @@ class TestAiConfig {
                     dishTitle = "Test Dish",
                     score = 8,
                     isDangerous = false,
-                    feedback = "Test feedback from AI"
+                    overview = "Test feedback from AI",
+                    technique = "Even heat and timing.",
+                    safety = "No safety concerns observed.",
+                    quality = "Color and texture look good.",
+                    nextSteps = "Keep monitoring doneness."
                 )
             )
         )

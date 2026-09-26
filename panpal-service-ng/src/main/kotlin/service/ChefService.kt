@@ -38,7 +38,11 @@ class ChefService(
                 dishTitle = result.dishTitle
                 score = result.score
                 isDangerous = result.isDangerous
-                feedbackText = result.feedback
+                feedbackText = result.overview
+                feedbackTechnique = result.technique
+                feedbackSafety = result.safety
+                feedbackQuality = result.quality
+                feedbackNextSteps = result.nextSteps
                 status = ProcessingStatusType.COMPLETED
             }
             logger.info("Chef finished analyzing media: $mediaId")

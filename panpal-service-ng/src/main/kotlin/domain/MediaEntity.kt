@@ -46,6 +46,18 @@ data class MediaEntity(
     @Column(columnDefinition = "TEXT")
     var feedbackText: String? = null,
 
+    @Column(name = "feedback_technique", columnDefinition = "TEXT")
+    var feedbackTechnique: String? = null,
+
+    @Column(name = "feedback_safety", columnDefinition = "TEXT")
+    var feedbackSafety: String? = null,
+
+    @Column(name = "feedback_quality", columnDefinition = "TEXT")
+    var feedbackQuality: String? = null,
+
+    @Column(name = "feedback_next_steps", columnDefinition = "TEXT")
+    var feedbackNextSteps: String? = null,
+
     @Column(name = "dish_title")
     var dishTitle: String? = null,
 

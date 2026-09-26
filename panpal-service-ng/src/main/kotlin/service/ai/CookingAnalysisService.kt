@@ -22,19 +22,20 @@ class CookingAnalysisService(
         private val logger = LoggerFactory.getLogger(CookingAnalysisService::class.java)
 
         private const val COOKING_ANALYSIS_PROMPT = """
-You are a professional culinary instructor and food safety expert. Analyze this cooking image/video and provide feedback.
+You are a professional culinary instructor providing assistive cooking feedback. Analyze this cooking image/video.
 
-Evaluate the following aspects:
-1. **Technique**: Is the cooking technique correct? (knife skills, heat control, timing, etc.)
-2. **Safety**: Are there any dangerous practices? (improper knife handling, fire hazards, cross-contamination, etc.)
-3. **Quality**: How does the food look? (doneness, presentation, texture indicators)
+Write each category as plain prose in its own JSON field. Do not put numbered headings or markdown like "1. **Technique**" in overview or in any other field. If a category does not apply, use an empty string. Safety notes are suggestions, not medical or food-safety authority.
 
 Respond ONLY with a valid JSON object in this exact format (no markdown, no extra text):
 {
     "dishTitle": "Brief title describing what's being cooked",
     "score": <number from 1-10 where 10 is perfect>,
     "isDangerous": <true if there are safety concerns, false otherwise>,
-    "feedback": "Detailed constructive feedback including what's good, what could be improved, and any safety warnings if applicable. Keep it friendly and educational."
+    "overview": "Short 2-3 sentence summary. No numbered headings.",
+    "technique": "What went wrong or right with method, heat, timing, knife skills.",
+    "safety": "Hazards in assistive language. No medical certainty.",
+    "quality": "Doneness, texture, flavor, presentation.",
+    "nextSteps": "Concrete changes for next time."
 }
 """
     }
@@ -120,7 +121,11 @@ Respond ONLY with a valid JSON object in this exact format (no markdown, no extr
                 dishTitle = "Unknown Dish",
                 score = 5,
                 isDangerous = false,
-                feedback = textContent
+                overview = textContent,
+                technique = "",
+                safety = "",
+                quality = "",
+                nextSteps = ""
             )
         }
     }

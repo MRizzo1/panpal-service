@@ -53,6 +53,10 @@ class MediaService(
 
         entity.status = ProcessingStatusType.PENDING
         entity.feedbackText = null
+        entity.feedbackTechnique = null
+        entity.feedbackSafety = null
+        entity.feedbackQuality = null
+        entity.feedbackNextSteps = null
         mediaRepository.save(entity)
 
         chefService.cookFeedback(entity.id!!)

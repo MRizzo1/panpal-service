@@ -55,7 +55,7 @@ class CookingAnalysisServiceTest {
                     "candidates": [{
                         "content": {
                             "parts": [{
-                                "text": "{\"dishTitle\":\"Sautéed Vegetables\",\"score\":8,\"isDangerous\":false,\"feedback\":\"Great technique! The vegetables are evenly cut and the heat looks well controlled.\"}"
+                                "text": "{\"dishTitle\":\"Sautéed Vegetables\",\"score\":8,\"isDangerous\":false,\"overview\":\"Vegetables look evenly cooked.\",\"technique\":\"Great technique! The vegetables are evenly cut and the heat looks well controlled.\",\"safety\":\"No safety concerns observed.\",\"quality\":\"Color is even.\",\"nextSteps\":\"Keep the pan from crowding.\"}"
                             }]
                         }
                     }]
@@ -73,7 +73,11 @@ class CookingAnalysisServiceTest {
             assertEquals("Sautéed Vegetables", result.dishTitle)
             assertEquals(8, result.score)
             assertFalse(result.isDangerous)
-            assertTrue(result.feedback.contains("Great technique"))
+            assertTrue(result.overview.contains("evenly cooked"))
+            assertTrue(result.technique.contains("Great technique"))
+            assertEquals("No safety concerns observed.", result.safety)
+            assertEquals("Color is even.", result.quality)
+            assertEquals("Keep the pan from crowding.", result.nextSteps)
         }
 
         @Test
@@ -83,7 +87,7 @@ class CookingAnalysisServiceTest {
                     "candidates": [{
                         "content": {
                             "parts": [{
-                                "text": "```json\n{\"dishTitle\":\"Grilled Steak\",\"score\":7,\"isDangerous\":false,\"feedback\":\"Good sear on the steak.\"}\n```"
+                                "text": "```json\n{\"dishTitle\":\"Grilled Steak\",\"score\":7,\"isDangerous\":false,\"overview\":\"Good sear on the steak.\",\"technique\":\"Even heat.\",\"safety\":\"\",\"quality\":\"Nice crust.\",\"nextSteps\":\"Rest before slicing.\"}\n```"
                             }]
                         }
                     }]
@@ -100,6 +104,8 @@ class CookingAnalysisServiceTest {
 
             assertEquals("Grilled Steak", result.dishTitle)
             assertEquals(7, result.score)
+            assertEquals("Good sear on the steak.", result.overview)
+            assertEquals("", result.safety)
         }
 
         @Test
@@ -109,7 +115,7 @@ class CookingAnalysisServiceTest {
                     "candidates": [{
                         "content": {
                             "parts": [{
-                                "text": "{\"dishTitle\":\"Knife Work\",\"score\":3,\"isDangerous\":true,\"feedback\":\"WARNING: Your fingers are too close to the blade. Use the claw grip to protect your fingertips.\"}"
+                                "text": "{\"dishTitle\":\"Knife Work\",\"score\":3,\"isDangerous\":true,\"overview\":\"Fingers are too close to the blade.\",\"technique\":\"Use the claw grip.\",\"safety\":\"WARNING: Your fingers are too close to the blade. Use the claw grip to protect your fingertips.\",\"quality\":\"Cuts are uneven.\",\"nextSteps\":\"Curl fingertips under when slicing.\"}"
                             }]
                         }
                     }]
@@ -126,7 +132,7 @@ class CookingAnalysisServiceTest {
 
             assertTrue(result.isDangerous)
             assertEquals(3, result.score)
-            assertTrue(result.feedback.contains("WARNING"))
+            assertTrue(result.safety.contains("WARNING"))
         }
 
         @Test
@@ -154,7 +160,11 @@ class CookingAnalysisServiceTest {
             assertEquals("Unknown Dish", result.dishTitle)
             assertEquals(5, result.score)
             assertFalse(result.isDangerous)
-            assertTrue(result.feedback.contains("cooking something delicious"))
+            assertTrue(result.overview.contains("cooking something delicious"))
+            assertEquals("", result.technique)
+            assertEquals("", result.safety)
+            assertEquals("", result.quality)
+            assertEquals("", result.nextSteps)
         }
     }
 }

@@ -10,6 +10,14 @@ data class CookingAnalysisResponse(
     val score: Int,
     @Schema(description = "Whether the cooking technique is considered dangerous", example = "false")
     val isDangerous: Boolean,
-    @Schema(description = "Detailed feedback from AI analysis", example = "Your pasta was slightly undercooked. Try boiling it for an additional 1-2 minutes.")
-    val feedback: String
+    @Schema(description = "Short 2-3 sentence overview of the analysis")
+    val overview: String,
+    @Schema(description = "Technique feedback")
+    val technique: String,
+    @Schema(description = "Safety feedback")
+    val safety: String,
+    @Schema(description = "Quality feedback")
+    val quality: String,
+    @Schema(description = "Concrete changes for next time")
+    val nextSteps: String
 )

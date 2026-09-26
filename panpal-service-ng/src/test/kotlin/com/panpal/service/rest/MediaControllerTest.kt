@@ -3,6 +3,7 @@ package com.panpal.service.rest
 import com.panpal.service.BaseTest
 import com.panpal.service.BaseTestClient.Companion.testRestRequestAndObtainBodyByStatus
 import com.panpal.service.domain.MediaEntity
+import dto.AnalysisSectionType
 import dto.MediaType
 import dto.ProcessingStatusType
 import dto.response.media.MediaResponse
@@ -92,6 +93,87 @@ class MediaControllerTest : BaseTest() {
         }
 
         @Test
+        fun `Get media returns structured sections for completed analysis`() {
+            testUser = loginAs(
+                sub = "auth0|sections-user",
+                email = "sections@example.com",
+                name = "Sections User"
+            )
+
+            val savedMedia = saveTestMedia(
+                uploadedBy = testUser.sub,
+                status = ProcessingStatusType.COMPLETED,
+                feedback = "The toast is charred. Heat control and timing are the main issues.",
+                feedbackTechnique = "The bread was left too long or on too high a setting.",
+                feedbackSafety = "Heavy charring and smoke are a fire risk.",
+                feedbackQuality = "The toast is brittle and bitter.",
+                feedbackNextSteps = "Start on a lower setting and watch for golden-brown."
+            )
+
+            val response = testRestRequestAndObtainBodyByStatus<MediaResponse>(
+                mediaClient.getMedia(savedMedia.id!!)
+            )!!
+
+            assertEquals(savedMedia.feedbackText, response.advice)
+            assertEquals(4, response.sections.size)
+            assertEquals(AnalysisSectionType.TECHNIQUE, response.sections[0].category)
+            assertEquals(savedMedia.feedbackTechnique, response.sections[0].text)
+            assertEquals(AnalysisSectionType.SAFETY, response.sections[1].category)
+            assertEquals(savedMedia.feedbackSafety, response.sections[1].text)
+            assertEquals(AnalysisSectionType.QUALITY, response.sections[2].category)
+            assertEquals(savedMedia.feedbackQuality, response.sections[2].text)
+            assertEquals(AnalysisSectionType.NEXT_STEPS, response.sections[3].category)
+            assertEquals(savedMedia.feedbackNextSteps, response.sections[3].text)
+        }
+
+        @Test
+        fun `Get media omits blank sections`() {
+            testUser = loginAs(
+                sub = "auth0|blank-sections-user",
+                email = "blank-sections@example.com",
+                name = "Blank Sections User"
+            )
+
+            val savedMedia = saveTestMedia(
+                uploadedBy = testUser.sub,
+                status = ProcessingStatusType.COMPLETED,
+                feedback = "Vegetables look evenly cooked.",
+                feedbackTechnique = "Even heat and timing.",
+                feedbackSafety = "",
+                feedbackQuality = "Color is even.",
+                feedbackNextSteps = null
+            )
+
+            val response = testRestRequestAndObtainBodyByStatus<MediaResponse>(
+                mediaClient.getMedia(savedMedia.id!!)
+            )!!
+
+            assertEquals(listOf(AnalysisSectionType.TECHNIQUE, AnalysisSectionType.QUALITY), response.sections.map { it.category })
+        }
+
+        @Test
+        fun `Get media returns empty sections for legacy feedback only`() {
+            testUser = loginAs(
+                sub = "auth0|legacy-feedback-user",
+                email = "legacy@example.com",
+                name = "Legacy User"
+            )
+
+            val savedMedia = saveTestMedia(
+                uploadedBy = testUser.sub,
+                status = ProcessingStatusType.COMPLETED,
+                feedback = "Old essay-style feedback with no sections."
+            )
+
+            val response = testRestRequestAndObtainBodyByStatus<MediaResponse>(
+                mediaClient.getMedia(savedMedia.id!!)
+            )!!
+
+            assertEquals("Old essay-style feedback with no sections.", response.advice)
+            assertEquals(emptyList(), response.sections)
+        }
+
+        @Test
         fun `Get media returns 404 when media does not exist`() {
             loginAs(
                 sub = "auth0|not-found-user",
@@ -147,7 +229,11 @@ class MediaControllerTest : BaseTest() {
             val media = saveTestMedia(
                 uploadedBy = testUser.sub,
                 status = ProcessingStatusType.FAILED,
-                feedback = "Old error"
+                feedback = "Old error",
+                feedbackTechnique = "Old technique",
+                feedbackSafety = "Old safety",
+                feedbackQuality = "Old quality",
+                feedbackNextSteps = "Old next steps"
             )
 
             val response = testRestRequestAndObtainBodyByStatus<MediaResponse>(
@@ -156,9 +242,15 @@ class MediaControllerTest : BaseTest() {
 
             assertEquals(media.id, response.id)
             assertEquals(ProcessingStatusType.PENDING, response.status)
+            assertEquals(emptyList(), response.sections)
 
             val updatedEntity = mediaRepository.findById(media.id!!).get()
             assertEquals(ProcessingStatusType.PENDING, updatedEntity.status)
+            assertEquals(null, updatedEntity.feedbackText)
+            assertEquals(null, updatedEntity.feedbackTechnique)
+            assertEquals(null, updatedEntity.feedbackSafety)
+            assertEquals(null, updatedEntity.feedbackQuality)
+            assertEquals(null, updatedEntity.feedbackNextSteps)
         }
 
         @Test

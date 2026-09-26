@@ -31,6 +31,9 @@ data class MediaResponse (
     @Schema(description = "Advice by IA", example = "Watch those fingers!")
     val advice: String?,
 
+    @Schema(description = "Structured feedback sections for frontend mapping")
+    val sections: List<AnalysisSectionResponse>,
+
     @Schema(description = "User ID of the uploader")
     val uploadedBy: String,
 

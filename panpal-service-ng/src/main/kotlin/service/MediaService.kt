@@ -3,14 +3,18 @@ package com.panpal.service.service
 import com.panpal.service.domain.MediaEntity
 import com.panpal.service.mapping.toDto
 import com.panpal.service.repository.MediaRepository
+import com.panpal.service.service.kafka.AnalysisRequestedSpringEvent
 import com.panpal.service.service.storage.StorageService
 import dto.MediaType
+import dto.event.AnalysisReason
 import dto.response.media.MediaResponse
 import jakarta.persistence.EntityNotFoundException
 import org.slf4j.LoggerFactory
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.support.TransactionTemplate
 import org.springframework.web.multipart.MultipartFile
 import java.time.Instant
 import java.time.temporal.ChronoUnit
@@ -23,29 +27,38 @@ import org.springframework.data.domain.Pageable
 class MediaService(
     private val storageService: StorageService,
     private val userService: UserService,
-    private val chefService: ChefService,
-    private val mediaRepository: MediaRepository
+    private val mediaRepository: MediaRepository,
+    private val eventPublisher: ApplicationEventPublisher,
+    private val transactionTemplate: TransactionTemplate
 ) {
     companion object {
         private val logger = LoggerFactory.getLogger(MediaService::class.java)
     }
 
     fun uploadMedia(file: MultipartFile): MediaResponse {
+        // B2 upload stays outside the DB transaction (service-layer rule).
         val url = storageService.upload(file)
+        val uploadedBy = userService.getCurrentAuth0Id()
 
-        val entity = mediaRepository.save(
-            MediaEntity(
-                uploadedBy = userService.getCurrentAuth0Id(),
-                fileUrl = url,
-                mediaType = MediaType.IMAGE
+        // Save and event share one transaction, so the Kafka publish fires only
+        // after commit. TransactionTemplate rather than a @Transactional helper,
+        // because self-invocation would bypass the proxy.
+        val entity = transactionTemplate.execute {
+            val saved = mediaRepository.save(
+                MediaEntity(
+                    uploadedBy = uploadedBy,
+                    fileUrl = url,
+                    mediaType = MediaType.IMAGE
+                )
             )
-        )
-
-        chefService.cookFeedback(entity.id!!)
+            eventPublisher.publishEvent(AnalysisRequestedSpringEvent(saved.id!!, uploadedBy, AnalysisReason.UPLOAD))
+            saved
+        }!!
 
         return entity.toDto()
     }
 
+    @Transactional
     fun reanalyzeMedia(id: UUID): MediaResponse {
         val currentUserId = userService.getCurrentAuth0Id()
         val entity = mediaRepository.findByIdAndUploadedBy(id, currentUserId)
@@ -59,7 +72,7 @@ class MediaService(
         entity.feedbackNextSteps = null
         mediaRepository.save(entity)
 
-        chefService.cookFeedback(entity.id!!)
+        eventPublisher.publishEvent(AnalysisRequestedSpringEvent(entity.id!!, currentUserId, AnalysisReason.REANALYZE))
 
         return entity.toDto()
     }

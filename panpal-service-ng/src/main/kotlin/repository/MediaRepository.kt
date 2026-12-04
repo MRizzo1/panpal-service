@@ -37,4 +37,10 @@ interface MediaRepository : JpaRepository<MediaEntity, UUID> {
 
    @Query(value = "SELECT * FROM media WHERE deleted_at < :deletedAt", nativeQuery = true)
    fun findAllByDeletedAtBefore(deletedAt: Instant): List<MediaEntity>
+
+   /** Oldest-first batch of media stuck in [status] since before [cutoff]; used by StuckAnalysisSweeper. */
+   fun findTop100ByStatusAndDeletedAtIsNullAndUpdatedAtBeforeOrderByUpdatedAtAsc(
+       status: ProcessingStatusType,
+       cutoff: Instant
+   ): List<MediaEntity>
 }

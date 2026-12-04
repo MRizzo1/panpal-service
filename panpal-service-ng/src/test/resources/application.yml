@@ -19,6 +19,13 @@ spring:
     baseline-on-migrate: true
     locations: classpath:db/migration
 
+  # Embedded broker comes from @EmbeddedKafka on BaseTest. Listeners stay off:
+  # consumer logic is tested by calling it directly, not by waiting on a poll loop.
+  kafka:
+    bootstrap-servers: ${spring.embedded.kafka.brokers}
+    listener:
+      auto-startup: false
+
   security:
     oauth2:
       resourceserver:

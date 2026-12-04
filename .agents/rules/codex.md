@@ -20,9 +20,9 @@ When implementing features, prefer behavior that supports:
 - API: REST + springdoc. Auth: Auth0 JWT resource server.
 - Data: PostgreSQL, Flyway, JPA `ddl-auto: validate`.
 - Storage: Backblaze B2 via `StorageService`.
-- AI: Gemini via `CookingAnalysisService`, orchestrated by `@Async` `ChefService`.
+- AI: Gemini via `CookingAnalysisService`, orchestrated through Kafka (`AnalysisRequestConsumer`, topic `media.analysis.requested`).
 
-Use existing local patterns before introducing new abstractions. Do not invent Kafka, GraphQL, or gRPC.
+Use existing local patterns before introducing new abstractions. Do not invent GraphQL or gRPC. Kafka is approved for the analysis pipeline only (hub decision 0001).
 
 ## Workflow
 

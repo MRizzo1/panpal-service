@@ -18,7 +18,8 @@ This is the source of truth for project-level technical choices. Update it when 
 - Auth: Auth0 JWT resource server with custom audience validator.
 - Database: PostgreSQL. JPA `ddl-auto: validate`. Flyway at `classpath:db/migration`.
 - Storage: Backblaze B2 via AWS S3 SDK (`StorageService` / `S3StorageConfig`).
-- AI: Google Gemini REST via `CookingAnalysisService`; orchestrated asynchronously by `ChefService`.
+- AI: Google Gemini REST via `CookingAnalysisService`, orchestrated through Kafka (`AnalysisRequestConsumer`).
+- Messaging: Apache Kafka 3.9 (KRaft, docker compose `kafka`, host port 9092), with Kafka UI on 9080. Scoped to the analysis pipeline only (hub decision 0001).
 - Tests: JUnit 5 integration tests (`@SpringBootTest`, MockMvc / `WebTestClient`), MockWebServer for Gemini.
 
 ## Repository Layout
@@ -46,6 +47,7 @@ This is the source of truth for project-level technical choices. Update it when 
 ## Local Run
 
 - Postgres: `docker compose up db` — host port `6432`, db `panpal_db`, user `panpal_user`.
+- Kafka: `docker compose up kafka kafka-ui` — broker `localhost:9092`, UI `http://localhost:9080`. Tests use `@EmbeddedKafka` and need no broker.
 - App: `./gradlew :panpal-service-ng:bootRun` (port 8080).
 - Tests: `./gradlew :panpal-service-ng:test` (requires Postgres on 6432).
 - Contract publish (if a consumer needs a local JAR): `./gradlew :panpal-contract-ng:publishToMavenLocal`.
@@ -55,7 +57,10 @@ This is the source of truth for project-level technical choices. Update it when 
 - Authentication provider: Auth0 JWT resource server.
 - Persistence: PostgreSQL + Flyway + JPA validate.
 - Media object storage: Backblaze B2 behind `StorageService`.
-- AI analysis provider: Gemini via `WebClient` + `@Async` orchestration.
+- AI analysis provider: Gemini via `WebClient`, with Kafka-driven orchestration (hub decision 0001):
+  - topic `media.analysis.requested`
+  - retries, then dead-letter topic `media.analysis.requested.DLT`
+  - a sweeper for media stuck in `PENDING`
 - Default integration branch: `develop`.
 
 ## TBD Decisions

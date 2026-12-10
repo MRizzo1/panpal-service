@@ -52,7 +52,7 @@ panpal-service-ng/src/test/kotlin/com/panpal/service/
 | Any Kotlin change                            | `code-style`         | Always active                                |
 | Creating or renaming types/files             | `naming-conventions` | File, class, Flyway, or test naming          |
 | Controllers, validation, status codes        | `api-design`         | `rest/`, DTOs, OpenAPI                       |
-| Business rules, async AI, storage wrappers   | `service-layer`      | `service/`, `@Transactional`, `@Async`       |
+| Business rules, async AI, storage wrappers   | `service-layer`      | `service/`, `@Transactional`, Kafka          |
 | Entities, Flyway, repositories               | `data-layer`         | `domain/`, `repository/`, `db/migration/`    |
 | Preparing a PR or reviewing code             | `review-checklist`   | Before opening a PR or reviewing             |
 | Writing tests                                | `test-automation`    | New/changed REST endpoints or asked tests. `loginAs()`, helpers on `BaseTest`. |
@@ -63,7 +63,9 @@ panpal-service-ng/src/test/kotlin/com/panpal/service/
 - **Auth0:** JWT resource server + `AudienceValidator`. Tests use `TestSecurityConfig` + `loginAs()` via `BaseTest` / `BaseTestClient`. Do not mint JWTs in individual tests.
 - **Flyway:** `classpath:db/migration`. JPA `ddl-auto: validate`.
 - **Storage:** `StorageService` (prod `S3StorageConfig`, tests `TestStorageConfig`).
-- **AI:** `CookingAnalysisService` + `@Async` `ChefService`. Tests disable Gemini (`gemini.enabled: false`) or use `TestAiConfig` / MockWebServer. Shared test helpers live on `BaseTest`.
+- **AI:** `CookingAnalysisService`, called by the Kafka consumer `AnalysisRequestConsumer` (`service/kafka/`).
+- **Kafka:** topic `media.analysis.requested`, with DLT `.DLT`. Tests use `@EmbeddedKafka` on `BaseTest` with listeners off.
+- **AI tests:** tests disable Gemini (`gemini.enabled: false`) or use `TestAiConfig` / MockWebServer. Shared test helpers live on `BaseTest`.
 
 ## PanPal-Specific Concerns
 

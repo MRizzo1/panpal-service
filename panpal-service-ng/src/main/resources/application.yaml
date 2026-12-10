@@ -28,6 +28,28 @@ spring:
     baseline-on-migrate: true
     locations: classpath:db/migration
 
+  # --- KAFKA ---
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: panpal-analysis
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      # One record per poll, so max.poll.interval.ms only has to cover one analysis
+      # (including retries). See the "analysis" block below for the timing budget.
+      max-poll-records: 1
+      properties:
+        max.poll.interval.ms: 600000
+    listener:
+      ack-mode: RECORD
+    producer:
+      acks: all
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        enable.idempotence: true
+
   # --- SECURITY (Auth0) ---
   security:
     oauth2:
@@ -55,6 +77,25 @@ gemini:
   api-key: ${GEMINI_API_KEY:gemini_api_key}
   model-name: ${GEMINI_MODEL:gemini_model}
   base-url: https://generativelanguage.googleapis.com/v1beta
+
+# --- AI ANALYSIS PIPELINE (Kafka, hub decision 0001) ---
+# Timing budget, which must hold:
+#   worst-case in-flight = (max-retries + 1) * gemini-timeout + sum(backoffs)
+#                        = 4 * 30s + (2s + 4s + 8s) ≈ 134s
+#   spring.kafka.consumer max.poll.interval.ms (600s) > worst-case in-flight
+#   sweeper.threshold-minutes (10m)                   > worst-case in-flight
+analysis:
+  gemini-timeout-seconds: 30
+  consumer:
+    concurrency: 2
+  retry:
+    max-retries: 3
+    initial-interval-ms: 2000
+    multiplier: 2.0
+    max-interval-ms: 30000
+  sweeper:
+    threshold-minutes: 10
+    interval-ms: 120000
 
 # --- FRONTEND CONNECTION ---
 cors:

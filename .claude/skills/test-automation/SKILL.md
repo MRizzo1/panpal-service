@@ -36,13 +36,18 @@ Rules for testing this backend. Follow existing JUnit 5 + Spring Boot patterns. 
 - Do **not** mint JWTs in a test (`Jwt.withTokenValue`, `JwtAuthenticationToken`, `SecurityContextHolder`). That is a second auth path.
 - Unauthenticated cases use the existing `*Unauthenticated` client methods, not a hand-rolled filter bypass.
 - Shared setup lives on `BaseTest` / `BaseTestClient`: `loginAs()`, `saveTestUser()`, `saveTestMedia()`, `createTestFile()`, and HTTP helpers. If a helper would be copied into a second test, add it there instead of nesting it in one class.
-- Do **not** poll with `Thread.sleep` / busy-wait for `@Async` analysis. Upload is specified to return `PENDING`. Exercise completed AI output through `TestAiConfig` or `CookingAnalysisServiceTest` + MockWebServer, not a timeout loop in `BaseTest`.
+- Do **not** poll with `Thread.sleep` or busy-wait for Kafka-driven analysis. Upload is specified to return `PENDING`.
+  - Exercise completed AI output by calling `AnalysisRequestConsumer.consume(analysisRecord(...))` directly with `TestAiConfig`, or through `CookingAnalysisServiceTest` + MockWebServer.
+  - Kafka listeners are off in the test profile (`spring.kafka.listener.auto-startup: false`).
+- Kafka: `@EmbeddedKafka` lives on `BaseTest`, so there is no external broker.
+  - To assert something was published, use `createTopicConsumer(topic)` and `KafkaTestUtils.getSingleRecord(...)`.
+  - The broker is shared across the Spring context, so the helper seeks to the end of the topic.
 
 ## Patterns
 
 - Extend `BaseTest` or `BaseTestClient`. `@ActiveProfiles("test")`.
 - Storage: `TestStorageConfig` fake. Do not call B2 from tests.
-- Gemini: `gemini.enabled: false` in the test profile (Chef skips analysis). For analysis behavior, `@Import(TestAiConfig)` or follow `CookingAnalysisServiceTest` + MockWebServer. Do not call live Gemini.
+- Gemini: `gemini.enabled: false` in the test profile (the consumer skips analysis when no `CookingAnalysisService` bean exists). For analysis behavior, `@Import(TestAiConfig)` or follow `CookingAnalysisServiceTest` + MockWebServer. Do not call live Gemini.
 - Do not import `TestAiConfig` onto tests that assert the upload HTTP body stays `PENDING` unless that is the case under test — default tests expect `PENDING` because Gemini is disabled.
 - Use `@Nested` + `@DisplayName` per endpoint. Backtick method names.
 - Set up rows with `saveTestUser` / `saveTestMedia`. Clean up between tests.

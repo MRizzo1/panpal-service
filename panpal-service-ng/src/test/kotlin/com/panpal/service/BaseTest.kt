@@ -2,6 +2,7 @@ package com.panpal.service
 
 import com.panpal.service.client.AuthClient
 import com.panpal.service.client.MediaClient
+import com.panpal.service.config.KafkaConfig
 import com.panpal.service.config.TestSecurityConfig
 import com.panpal.service.config.TestStorageConfig
 import com.panpal.service.context.TestAuthContext
@@ -11,11 +12,19 @@ import com.panpal.service.repository.MediaRepository
 import com.panpal.service.repository.UserRepository
 import dto.MediaType
 import dto.ProcessingStatusType
+import dto.event.AnalysisRequestedEvent
+import org.apache.kafka.clients.consumer.Consumer
+import org.apache.kafka.clients.consumer.ConsumerRecord
+import org.apache.kafka.common.serialization.StringDeserializer
 import org.junit.jupiter.api.AfterEach
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.context.annotation.Import
+import org.springframework.kafka.core.DefaultKafkaConsumerFactory
+import org.springframework.kafka.test.EmbeddedKafkaBroker
+import org.springframework.kafka.test.context.EmbeddedKafka
+import org.springframework.kafka.test.utils.KafkaTestUtils
 import org.springframework.mock.web.MockMultipartFile
 import org.springframework.test.context.ActiveProfiles
 import tools.jackson.databind.ObjectMapper
@@ -25,6 +34,10 @@ import java.util.UUID
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
+@EmbeddedKafka(
+    partitions = 1,
+    topics = [KafkaConfig.ANALYSIS_REQUESTED_TOPIC, KafkaConfig.ANALYSIS_REQUESTED_DLT]
+)
 @Import(TestSecurityConfig::class, TestStorageConfig::class)
 abstract class BaseTest {
 
@@ -42,7 +55,10 @@ abstract class BaseTest {
 
     @Autowired
     lateinit var mediaClient: MediaClient
-    
+
+    @Autowired
+    lateinit var embeddedKafka: EmbeddedKafkaBroker
+
     @AfterEach
     fun baseTearDown() {
         TestAuthContext.clearMockUser()
@@ -94,7 +110,8 @@ abstract class BaseTest {
         feedbackTechnique: String? = null,
         feedbackSafety: String? = null,
         feedbackQuality: String? = null,
-        feedbackNextSteps: String? = null
+        feedbackNextSteps: String? = null,
+        deletedAt: Instant? = null
     ): MediaEntity {
         return mediaRepository.save(
             MediaEntity(
@@ -107,10 +124,35 @@ abstract class BaseTest {
                 feedbackTechnique = feedbackTechnique,
                 feedbackSafety = feedbackSafety,
                 feedbackQuality = feedbackQuality,
-                feedbackNextSteps = feedbackNextSteps
+                feedbackNextSteps = feedbackNextSteps,
+                deletedAt = deletedAt
             )
         )
     }
+
+    /**
+     * Consumer subscribed to [topic] on the embedded broker that only sees records
+     * produced after this call. Use with `KafkaTestUtils.getSingleRecord` and close it with `use {}`.
+     */
+    fun createTopicConsumer(topic: String): Consumer<String, String> {
+        val props = KafkaTestUtils.consumerProps(embeddedKafka, "test-${UUID.randomUUID()}", false)
+        val consumer = DefaultKafkaConsumerFactory(props, StringDeserializer(), StringDeserializer()).createConsumer()
+        // The broker is shared by every test in the Spring context, so skip records from earlier tests.
+        embeddedKafka.consumeFromAnEmbeddedTopic(consumer, true, topic)
+        // seekToEnd is lazy; resolve positions now so records produced next aren't skipped.
+        consumer.assignment().forEach { consumer.position(it) }
+        return consumer
+    }
+
+    /** Wraps an analysis event as the record the Kafka listener would receive. */
+    fun analysisRecord(event: AnalysisRequestedEvent): ConsumerRecord<String, String> =
+        ConsumerRecord(
+            KafkaConfig.ANALYSIS_REQUESTED_TOPIC,
+            0,
+            0L,
+            event.mediaId.toString(),
+            objectMapper.writeValueAsString(event)
+        )
 
     fun readFile(path: String): String {
         return this::class.java.classLoader.getResource(path)?.readText()

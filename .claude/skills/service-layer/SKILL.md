@@ -22,8 +22,8 @@ The service layer sits between HTTP (`rest/`) and persistence (`repository/`).
 
 ## Organization
 
-- One service per domain concept: `UserService`, `MediaService`, `ChefService`.
-- Methods: verb + noun (`uploadMedia`, `cookFeedback`).
+- One service per domain concept: `UserService`, `MediaService`.
+- Methods: verb + noun (`uploadMedia`, `reanalyzeMedia`).
 - Services depend on repositories and wrappers, not on controllers.
 
 ## Transactions
@@ -35,7 +35,10 @@ The service layer sits between HTTP (`rest/`) and persistence (`repository/`).
 ## Async AI
 
 - Request path returns quickly with `PENDING`.
-- `ChefService` orchestrates `@Async` analysis.
+- Analysis is Kafka-driven (hub decision 0001). `MediaService` raises `AnalysisRequestedSpringEvent` inside a transaction. `AnalysisEventListener` publishes it to `media.analysis.requested` after commit, and `AnalysisRequestConsumer` runs Gemini.
+- `AFTER_COMMIT` listeners do nothing when no transaction is active. Publish from inside a real transaction (`@Transactional` via the proxy, or `TransactionTemplate`), never through self-invocation.
+- Consumers are idempotent: skip media that are missing, deleted or not `PENDING`.
+- Retries and dead-letter handling live in the Kafka error handler (`KafkaConfig`). Don't write retry loops in services.
 - Gemini failures must update status, not leave the row stuck without a terminal or retryable state the client can observe.
 
 ## Errors

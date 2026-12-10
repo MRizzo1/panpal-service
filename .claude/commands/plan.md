@@ -145,5 +145,5 @@ Before presenting:
 2. **File references are concrete** — `panpal-service-ng/src/main/kotlin/rest/MediaController.kt:29`, not "the media controller".
 3. **Phases are independently verifiable** — each has a verification step.
 4. **TBD decisions block planning** (standard/deep) — don't plan around unresolved architecture.
-5. **YAGNI.** Keep plans minimal. Do not invent Kafka, GraphQL, or Testcontainers unless the task is that decision.
+5. **YAGNI.** Keep plans minimal. Do not invent GraphQL or Testcontainers unless the task is that decision. Kafka is approved for the analysis pipeline only (hub decision 0001); other Kafka uses need their own decision.
 6. **No implementation** — plan only. Execution is `/implement`.

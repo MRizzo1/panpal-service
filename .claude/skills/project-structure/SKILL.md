@@ -58,4 +58,5 @@ panpal-service-ng/src/test/kotlin/com/panpal/service/
 - Do not create a new top-level package for a one-off helper.
 - Main sources sit at `src/main/kotlin/rest/` while tests use `src/test/kotlin/com/panpal/service/`. Do **not** "fix" this path mismatch unless asked.
 - Ignore orphan root `src/*.ts` — not in the Gradle build.
-- Do not introduce GraphQL, gRPC, Kafka, or a second persistence stack.
+- Do not introduce GraphQL, gRPC, or a second persistence stack.
+- Kafka is limited to the analysis pipeline (hub decision 0001). Kafka code lives in `service/kafka/`, topic beans in `config/KafkaConfig.kt`, and event DTOs in `panpal-contract-ng` under `dto/event/`.

@@ -4,7 +4,15 @@ server:
 spring:
   application:
     name: panpal-service
-  
+
+  # --- UPLOADS ---
+  # Must match MAX_SIZE_MB in panpal-website (src/modules/Dashboard/utils/constants.ts).
+  # Spring's default is 1MB, which rejected most phone photos.
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
+
   # --- DATABASE ---
   datasource:
     url: ${DATABASE_URL:db_url}

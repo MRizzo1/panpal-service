@@ -95,7 +95,9 @@ abstract class BaseTest {
     fun createTestFile(
         name: String = "test-image.jpg",
         contentType: String = "image/jpeg",
-        content: ByteArray = "test image content".toByteArray()
+        // Real JPEG signature, so the upload validator accepts it.
+        content: ByteArray = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xE0.toByte()) +
+            "test image content".toByteArray()
     ): MockMultipartFile {
         return MockMultipartFile("file", name, contentType, content)
     }

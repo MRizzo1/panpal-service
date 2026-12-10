@@ -59,6 +59,36 @@ class MediaControllerTest : BaseTest() {
             assertEquals(ProcessingStatusType.PENDING, response.status)
             assertNotNull(response.fileUrl)
         }
+
+        @Test
+        fun `Upload returns 400 for an unsupported file type`() {
+            loginAs()
+            val file = createTestFile(name = "notes.txt", contentType = "text/plain")
+
+            mediaClient.uploadMedia(file).expectStatus().isBadRequest
+                .expectBody().jsonPath("$.message").isEqualTo("Unsupported file type. Allowed: JPEG, PNG, WEBP")
+            assertEquals(0, mediaRepository.count())
+        }
+
+        @Test
+        fun `Upload returns 400 when content does not match the declared type`() {
+            loginAs()
+            val file = createTestFile(name = "fake.png", contentType = "image/png", content = "not a png".toByteArray())
+
+            mediaClient.uploadMedia(file).expectStatus().isBadRequest
+                .expectBody().jsonPath("$.message").isEqualTo("File content does not match its type")
+            assertEquals(0, mediaRepository.count())
+        }
+
+        @Test
+        fun `Upload returns 400 for an empty file`() {
+            loginAs()
+            val file = createTestFile(content = ByteArray(0))
+
+            mediaClient.uploadMedia(file).expectStatus().isBadRequest
+                .expectBody().jsonPath("$.message").isEqualTo("File is empty")
+            assertEquals(0, mediaRepository.count())
+        }
     }
 
     @DisplayName("GET /media/{id}")

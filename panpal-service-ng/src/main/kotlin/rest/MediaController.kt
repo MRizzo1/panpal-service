@@ -1,6 +1,7 @@
 package com.panpal.service.rest
 
 import com.panpal.service.service.MediaService
+import com.panpal.service.service.MediaUploadValidator
 import dto.ProcessingStatusType
 import dto.response.media.MediaResponse
 import dto.response.media.MediasResponse
@@ -29,7 +30,8 @@ import java.util.UUID
 @RequestMapping("/media")
 @SecurityRequirement(name = "bearerAuth")
 class MediaController(
-    private val mediaService: MediaService
+    private val mediaService: MediaService,
+    private val mediaUploadValidator: MediaUploadValidator
 ) {
 
     @Operation(
@@ -42,8 +44,9 @@ class MediaController(
                 responseCode = "200",
                 description = "Upload successful, analysis pending",
             ),
-            ApiResponse(responseCode = "400", description = "Invalid file type or size"),
+            ApiResponse(responseCode = "400", description = "Empty file, unsupported type, or content that does not match the type"),
             ApiResponse(responseCode = "401", description = "Unauthorized - You must be logged in"),
+            ApiResponse(responseCode = "413", description = "File exceeds the 10 MB limit"),
             ApiResponse(responseCode = "500", description = "Storage or Database error")
         ]
     )
@@ -57,7 +60,10 @@ class MediaController(
         @Parameter(description = "The video or image file to analyze", required = true)
         @RequestParam("file")
         file: MultipartFile,
-    ): MediaResponse = mediaService.uploadMedia(file)
+    ): MediaResponse {
+        mediaUploadValidator.validate(file)
+        return mediaService.uploadMedia(file)
+    }
 
     @Operation(
         summary = "List my uploads",
